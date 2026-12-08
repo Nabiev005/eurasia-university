@@ -6,3 +6,4 @@ export { Modal } from './Modal';
 export { Skeleton, SkeletonCards, SkeletonRows } from './Skeleton';
 export { Logo, LOGO_SRC } from './Logo';
 export { Avatar } from './Avatar';
+export { ImageUpload } from './ImageUpload';

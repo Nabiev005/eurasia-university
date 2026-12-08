@@ -5,6 +5,8 @@ const ky = {
   LOGIN_EXISTS: 'Мындай логин мурунтан бар',
   LOGIN_OR_EMAIL_REQUIRED: 'Логин же Google почтасынын жок дегенде бирин көрсөтүңүз',
   PASSWORD_REQUIRED: 'Логин үчүн сырсөз коюңуз (кеминде 8 белги)',
+  UPLOAD_INVALID: 'Сүрөт гана жүктөөгө болот (JPG, PNG же WebP)',
+  UPLOAD_TOO_LARGE: 'Файл өтө чоң (эң көп 3 МБ)',
   NOT_REGISTERED: 'Бул Google аккаунт порталда катталган эмес. Администраторго же деканатка кайрылыңыз',
   GOOGLE_ACCOUNT_MISMATCH: 'Бул аккаунтка башка Google аккаунт байланган. Администраторго кайрылыңыз',
   GOOGLE_TOKEN_INVALID: 'Google аркылуу кирүү ырасталган жок. Кайра аракет кылыңыз',

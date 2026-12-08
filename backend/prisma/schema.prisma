@@ -191,6 +191,7 @@ model Book {
   isbn        String?
   description String?
   fileUrl     String?
+  coverUrl    String? // мукабанын сүрөтү (/api/uploads/... же тышкы шилтеме)
   coverColor  String?
   createdAt   DateTime @default(now())
 
@@ -230,4 +231,15 @@ model CertificateRequest {
 
   @@index([userId])
   @@index([status])
+}
+
+/// Жүктөлгөн сүрөттөр (жаңылыктар, китеп мукабалары). Браузерде кысылып,
+/// ~100–400 КБ WebP болуп келет; /api/uploads/:id аркылуу берилет.
+model Upload {
+  id           String   @id @default(cuid())
+  mime         String
+  size         Int
+  data         Bytes
+  uploadedById String?
+  createdAt    DateTime @default(now())
 }

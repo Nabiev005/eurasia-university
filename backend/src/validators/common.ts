@@ -3,6 +3,16 @@ import { z } from 'zod';
 /** Формадан келген бош сапты null'га айлантат. */
 export const nullableString = z.preprocess((v) => (v === '' ? null : v), z.string().trim().nullish());
 
+/** Сүрөт: тышкы https шилтеме же порталга жүктөлгөн файл (/api/uploads/<id>). */
+export const imageRef = z.preprocess(
+  (v) => (v === '' ? null : v),
+  z
+    .string()
+    .max(2000)
+    .refine((v) => /^\/api\/uploads\/[a-z0-9]+$/.test(v) || /^https?:\/\//.test(v), 'URL')
+    .nullish(),
+);
+
 export const idParam = z.object({ id: z.string().min(1) });
 
 export const pagination = {

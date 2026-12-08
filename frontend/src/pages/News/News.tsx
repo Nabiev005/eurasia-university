@@ -1,7 +1,7 @@
 import { CalendarDays, MapPin, Newspaper, Plus, Trash2 } from 'lucide-react';
 import { useEffect, useState, type FormEvent } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Badge, EmptyState, Modal, SkeletonCards } from '../../components/ui';
+import { Badge, EmptyState, ImageUpload, Modal, SkeletonCards } from '../../components/ui';
 import { usePermissions } from '../../hooks/usePermissions';
 import { useToast } from '../../hooks/useToast';
 import { formatDate } from '../../i18n';
@@ -229,10 +229,10 @@ export default function NewsPage() {
                 ))}
               </select>
             </label>
-            <label className="field">
-              <span className="field__label">{t('news.imageUrl')}</span>
-              <input className="input" type="url" placeholder="https://" value={form.imageUrl} onChange={(e) => setForm({ ...form, imageUrl: e.target.value })} />
-            </label>
+          </div>
+          <div className="field">
+            <span className="field__label">{t('news.image')}</span>
+            <ImageUpload value={form.imageUrl} onChange={(url) => setForm((f) => ({ ...f, imageUrl: url }))} />
           </div>
           {form.category === 'events' && (
             <>

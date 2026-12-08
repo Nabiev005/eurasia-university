@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { nullableString } from './common';
+import { imageRef, nullableString } from './common';
 
 export const bookListQuery = z.object({
   q: z.string().trim().optional(),
@@ -14,6 +14,7 @@ export const bookSchema = z.object({
   isbn: nullableString,
   description: nullableString,
   fileUrl: z.preprocess((v) => (v === '' ? null : v), z.string().url().nullish()),
+  coverUrl: imageRef,
   coverColor: z.preprocess((v) => (v === '' ? null : v), z.string().regex(/^#[0-9a-fA-F]{6}$/).nullish()),
 });
 

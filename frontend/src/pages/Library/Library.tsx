@@ -1,14 +1,14 @@
 import { BookMarked, BookOpen, Plus, Search, Trash2 } from 'lucide-react';
 import { useEffect, useState, type FormEvent } from 'react';
 import { useTranslation } from 'react-i18next';
-import { EmptyState, Modal, SkeletonCards } from '../../components/ui';
+import { EmptyState, ImageUpload, Modal, SkeletonCards } from '../../components/ui';
 import { useApi } from '../../hooks/useApi';
 import { usePermissions } from '../../hooks/usePermissions';
 import { useToast } from '../../hooks/useToast';
 import { getErrorMessage, libraryApi } from '../../services/api';
 import './Library.css';
 
-const emptyBook = { title: '', author: '', year: '', category: '', isbn: '', description: '', fileUrl: '', coverColor: '#0284C7' };
+const emptyBook = { title: '', author: '', year: '', category: '', isbn: '', description: '', fileUrl: '', coverUrl: '', coverColor: '#0284C7' };
 
 export default function LibraryPage() {
   const { t } = useTranslation();
@@ -115,10 +115,16 @@ export default function LibraryPage() {
           <div className="library__grid">
             {data.items.map((b) => (
               <article key={b.id} className="book">
-                <div className="book__cover" style={{ background: b.coverColor ?? '#0284C7' }}>
-                  <BookOpen size={22} className="book__cover-icon" />
-                  <span className="book__cover-title">{b.title}</span>
-                  <span className="book__cover-author">{b.author}</span>
+                <div className={`book__cover ${b.coverUrl ? 'book__cover--image' : ''}`} style={{ background: b.coverColor ?? '#0284C7' }}>
+                  {b.coverUrl ? (
+                    <img src={b.coverUrl} alt={b.title} className="book__cover-img" loading="lazy" />
+                  ) : (
+                    <>
+                      <BookOpen size={22} className="book__cover-icon" />
+                      <span className="book__cover-title">{b.title}</span>
+                      <span className="book__cover-author">{b.author}</span>
+                    </>
+                  )}
                 </div>
                 <div className="book__body">
                   <span className="book__category">{b.category}</span>
@@ -198,6 +204,10 @@ export default function LibraryPage() {
             <span className="field__label">{t('library.fileUrl')}</span>
             <input className="input" type="url" placeholder="https://" value={form.fileUrl} onChange={(e) => setForm({ ...form, fileUrl: e.target.value })} />
           </label>
+          <div className="field form-grid--full">
+            <span className="field__label">{t('library.coverImage')}</span>
+            <ImageUpload value={form.coverUrl} onChange={(url) => setForm((f) => ({ ...f, coverUrl: url }))} maxSide={900} aspect="4 / 3" />
+          </div>
           <label className="field">
             <span className="field__label">{t('library.coverColor')}</span>
             <input className="input library__color" type="color" value={form.coverColor} onChange={(e) => setForm({ ...form, coverColor: e.target.value })} />

@@ -43,6 +43,10 @@ export function errorHandler(err: unknown, req: Request, res: Response, _next: N
     return send(req, res, 400, 'VALIDATION_ERROR');
   }
 
+  if (typeof err === 'object' && err && (err as { type?: string }).type === 'entity.too.large') {
+    return send(req, res, 413, 'UPLOAD_TOO_LARGE');
+  }
+
   console.error('[error]', err);
   send(req, res, 500, 'INTERNAL_ERROR');
 }

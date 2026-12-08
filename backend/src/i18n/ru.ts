@@ -7,6 +7,8 @@ const ru: Record<keyof typeof ky, string> = {
   LOGIN_EXISTS: 'Такой логин уже существует',
   LOGIN_OR_EMAIL_REQUIRED: 'Укажите логин или Google-почту (хотя бы одно)',
   PASSWORD_REQUIRED: 'Задайте пароль для логина (минимум 8 символов)',
+  UPLOAD_INVALID: 'Можно загрузить только изображение (JPG, PNG или WebP)',
+  UPLOAD_TOO_LARGE: 'Файл слишком большой (максимум 3 МБ)',
   NOT_REGISTERED: 'Этот Google-аккаунт не зарегистрирован на портале. Обратитесь к администратору или в деканат',
   GOOGLE_ACCOUNT_MISMATCH: 'К этой учётной записи привязан другой Google-аккаунт. Обратитесь к администратору',
   GOOGLE_TOKEN_INVALID: 'Не удалось подтвердить вход через Google. Попробуйте ещё раз',

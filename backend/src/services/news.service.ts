@@ -1,5 +1,6 @@
 import type { Prisma } from '@prisma/client';
 import { prisma } from '../lib/prisma';
+import { uploadsService } from './uploads.service';
 import { hasPermission } from '../config/permissions';
 import type { AuthUser } from '../middleware/auth';
 import { AppError } from '../utils/AppError';
@@ -42,8 +43,14 @@ export const newsService = {
     }),
 
   create: (authorId: string, data: NewsInput) => prisma.news.create({ data: { ...data, authorId }, include: authorSelect }),
-  update: (id: string, data: Partial<NewsInput>) => prisma.news.update({ where: { id }, data, include: authorSelect }),
+  async update(id: string, data: Partial<NewsInput>) {
+    const before = await prisma.news.findUnique({ where: { id }, select: { imageUrl: true } });
+    const item = await prisma.news.update({ where: { id }, data, include: authorSelect });
+    if (data.imageUrl !== undefined) await uploadsService.removeReplaced(before?.imageUrl, data.imageUrl);
+    return item;
+  },
   remove: async (id: string) => {
-    await prisma.news.delete({ where: { id } });
+    const item = await prisma.news.delete({ where: { id } });
+    await uploadsService.removeReplaced(item.imageUrl);
   },
 };

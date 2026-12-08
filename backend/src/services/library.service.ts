@@ -1,5 +1,6 @@
 import type { Prisma } from '@prisma/client';
 import { prisma } from '../lib/prisma';
+import { uploadsService } from './uploads.service';
 import type { BookInput, BookListQuery } from '../validators/library.validator';
 
 export const libraryService = {
@@ -22,8 +23,14 @@ export const libraryService = {
   },
 
   create: (data: BookInput) => prisma.book.create({ data }),
-  update: (id: string, data: Partial<BookInput>) => prisma.book.update({ where: { id }, data }),
+  async update(id: string, data: Partial<BookInput>) {
+    const before = await prisma.book.findUnique({ where: { id }, select: { coverUrl: true } });
+    const book = await prisma.book.update({ where: { id }, data });
+    if (data.coverUrl !== undefined) await uploadsService.removeReplaced(before?.coverUrl, data.coverUrl);
+    return book;
+  },
   remove: async (id: string) => {
-    await prisma.book.delete({ where: { id } });
+    const book = await prisma.book.delete({ where: { id } });
+    await uploadsService.removeReplaced(book.coverUrl);
   },
 };

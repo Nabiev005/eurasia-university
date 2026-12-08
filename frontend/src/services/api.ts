@@ -203,6 +203,12 @@ export const newsApi = {
 };
 
 /* ---------------- Public (лендинг, кирүүсүз) ---------------- */
+/* ---------------- Uploads (сүрөттөр) ---------------- */
+export const uploadsApi = {
+  image: (blob: Blob) =>
+    data(api.post<{ id: string; url: string }>('/uploads', blob, { headers: { 'Content-Type': blob.type }, timeout: 60_000 })),
+};
+
 export const publicApi = {
   config: () => data(api.get<{ googleClientId: string | null }>('/public/config')),
   home: () => data(api.get<PublicHome>('/public/home')),

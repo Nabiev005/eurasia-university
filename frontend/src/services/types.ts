@@ -204,6 +204,8 @@ export interface Book {
   isbn: string | null;
   description: string | null;
   fileUrl: string | null;
+  /** Мукабанын сүрөтү */
+  coverUrl: string | null;
   coverColor: string | null;
 }
 

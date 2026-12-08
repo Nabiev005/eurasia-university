@@ -1,4 +1,4 @@
-import { Router } from 'express';
+import express, { Router } from 'express';
 import { attendanceController } from '../controllers/attendance.controller';
 import { authController } from '../controllers/auth.controller';
 import { coursesController } from '../controllers/courses.controller';
@@ -11,8 +11,10 @@ import { newsController } from '../controllers/news.controller';
 import { publicController } from '../controllers/public.controller';
 import { requestsController } from '../controllers/requests.controller';
 import { scheduleController } from '../controllers/schedule.controller';
+import { uploadsController } from '../controllers/uploads.controller';
 import { usersController } from '../controllers/users.controller';
 import { authenticate } from '../middleware/auth';
+import { MAX_UPLOAD_BYTES } from '../services/uploads.service';
 import { loginLimiter } from '../middleware/rateLimit';
 import { requirePermission as can } from '../middleware/requireRole';
 
@@ -32,6 +34,7 @@ router.get('/requests/verify/:code', requestsController.verify);
 
 // Башкы бет (лендинг): жарыяланган жаңылыктар, иш-чаралар, статистика
 router.get('/public/config', publicController.config);
+router.get('/uploads/:id', uploadsController.get);
 router.get('/public/home', publicController.home);
 router.get('/public/news', publicController.listNews);
 router.get('/public/news/:id', publicController.getNews);
@@ -90,6 +93,14 @@ router.put('/grades', can('grades:manage'), gradesController.upsert);
 router.get('/attendance/my', can('attendance:read_own'), attendanceController.my);
 router.get('/attendance', can('attendance:read_all'), attendanceController.list);
 router.post('/attendance/bulk', can('attendance:manage'), attendanceController.bulk);
+
+// uploads (сүрөттөр): жаңылык же китепкана башкара алгандар гана
+router.post(
+  '/uploads',
+  can('news:manage', 'library:manage'),
+  express.raw({ type: ['image/jpeg', 'image/png', 'image/webp'], limit: MAX_UPLOAD_BYTES }),
+  uploadsController.create,
+);
 
 // library
 router.get('/library', can('library:read'), libraryController.list);

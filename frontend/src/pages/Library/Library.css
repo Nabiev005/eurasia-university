@@ -78,6 +78,22 @@
   pointer-events: none;
 }
 
+.book__cover--image {
+  padding: 0;
+}
+
+.book__cover--image::before {
+  display: none;
+}
+
+.book__cover-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
 .book__cover-icon {
   position: absolute;
   top: var(--space-4);

@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { nullableString, pagination } from './common';
+import { imageRef, nullableString, pagination } from './common';
 
 export const newsListQuery = z.object({
   category: z.string().trim().optional(),
@@ -12,7 +12,7 @@ export const newsSchema = z.object({
   summary: z.string().trim().min(3).max(400),
   content: z.string().trim().min(3).max(20000),
   category: z.enum(['general', 'academic', 'events', 'sport', 'science']).default('general'),
-  imageUrl: z.preprocess((v) => (v === '' ? null : v), z.string().url().nullish()),
+  imageUrl: imageRef,
   /** Иш-чаралар үчүн гана: качан жана кайда өтөт. */
   eventDate: z.preprocess((v) => (v === '' ? null : v), z.coerce.date().nullish()),
   location: nullableString,
