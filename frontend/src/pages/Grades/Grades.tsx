@@ -192,7 +192,9 @@ function ManageGrades() {
   const list = useApi(() => gradesApi.list(courseId, groupId), [courseId, groupId], Boolean(courseId && groupId));
   const [rows, setRows] = useState<EditableRow[]>([]);
   const [savingId, setSavingId] = useState<string | null>(null);
-  useEffect(() => setRows(list.data ?? []), [list.data]);
+  useEffect(() => {
+    setRows(list.data ?? []);
+  }, [list.data]);
 
   const update = (studentId: string, key: 'module1' | 'module2' | 'exam', raw: string) => {
     setRows((rs) =>

@@ -21,7 +21,9 @@ export function PublicLayout() {
   const mainRef = useRef<HTMLElement>(null);
   useReveal(mainRef);
 
-  useEffect(() => setMenuOpen(false), [location.pathname, location.hash]);
+  useEffect(() => {
+    setMenuOpen(false);
+  }, [location.pathname, location.hash]);
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 8);

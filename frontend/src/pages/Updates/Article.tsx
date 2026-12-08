@@ -16,7 +16,9 @@ export default function ArticlePage() {
   const navigate = useNavigate();
   const { data: item, loading, error } = useApi(() => publicApi.article(id), [id]);
 
-  useEffect(() => window.scrollTo({ top: 0 }), [id]);
+  useEffect(() => {
+    window.scrollTo({ top: 0 });
+  }, [id]);
 
   const goBack = () => (window.history.length > 1 ? navigate(-1) : navigate('/updates'));
 
