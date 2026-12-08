@@ -1,0 +1,176 @@
+.news__meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: var(--text-xs);
+  color: var(--color-text-muted);
+}
+
+.news__meta > span:last-child {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.news__more {
+  margin-top: auto;
+  font-size: var(--text-sm);
+  font-weight: var(--weight-medium);
+  color: var(--color-primary);
+}
+
+/* ---------- Негизги жаңылык ---------- */
+.news-featured {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
+  overflow: hidden;
+  padding: 0;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-xl);
+  box-shadow: var(--shadow-xs);
+  text-align: left;
+  cursor: pointer;
+  transition: box-shadow var(--duration) var(--ease);
+}
+
+.news-featured:hover {
+  box-shadow: var(--shadow-md);
+}
+
+.news-featured:hover h2 {
+  color: var(--color-primary);
+}
+
+.news-featured__media {
+  display: grid;
+  place-items: center;
+  min-height: 240px;
+  background:
+    radial-gradient(circle at 30% 30%, rgba(255, 255, 255, 0.25), transparent 50%),
+    linear-gradient(135deg, var(--color-primary-bright), var(--color-primary-hover));
+  background-position: center;
+  background-size: cover;
+  color: rgba(255, 255, 255, 0.85);
+}
+
+.news-featured__body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding: var(--space-8);
+}
+
+.news-featured__body h2 {
+  font-size: var(--text-xl);
+  transition: color var(--duration-fast) var(--ease);
+}
+
+.news-featured__body p {
+  color: var(--color-text-secondary);
+}
+
+/* ---------- Кичине карта ---------- */
+.news-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding: var(--space-5);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-xs);
+  text-align: left;
+  cursor: pointer;
+  transition:
+    border-color var(--duration) var(--ease),
+    box-shadow var(--duration) var(--ease);
+}
+
+.news-card:hover {
+  border-color: var(--color-primary);
+  box-shadow: var(--shadow-md);
+}
+
+.news-card h3 {
+  font-size: var(--text-md);
+}
+
+.news-card p {
+  display: -webkit-box;
+  overflow: hidden;
+  font-size: var(--text-sm);
+  color: var(--color-text-muted);
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+}
+
+.news__load-more {
+  align-self: center;
+}
+
+/* ---------- Толук макала ---------- */
+.news-article {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  line-height: 1.75;
+}
+
+.news-article__image {
+  width: 100%;
+  max-height: 340px;
+  border-radius: var(--radius-lg);
+  object-fit: cover;
+}
+
+.news-article__summary {
+  font-size: var(--text-md);
+  font-weight: var(--weight-medium);
+  color: var(--color-text-secondary);
+}
+
+.news__summary-input {
+  min-height: 72px;
+}
+
+.news__content-input {
+  min-height: 180px;
+}
+
+@media (max-width: 1023px) {
+  .news-featured {
+    grid-template-columns: 1fr;
+  }
+  .news-featured__media {
+    min-height: 180px;
+  }
+  .news-featured__body {
+    padding: var(--space-5);
+  }
+}
+
+/* Иш-чара талаалары */
+.news__event-hint {
+  margin: calc(var(--space-2) * -1) 0 0;
+  color: var(--color-text-muted);
+  font-size: var(--text-xs);
+}
+
+.news-article__event {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-5);
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-md);
+  background: var(--color-primary-softer);
+  color: var(--color-text-secondary);
+  font-size: var(--text-sm);
+}
+
+.news-article__event span {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+}

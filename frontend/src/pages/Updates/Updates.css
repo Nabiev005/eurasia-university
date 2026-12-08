@@ -1,0 +1,50 @@
+/* Ачык барак: бардык жаңылыктар жана иш-чаралар */
+.updates__hero {
+  padding: var(--space-12) 0;
+  background: linear-gradient(125deg, var(--color-hero-from), var(--color-hero-to));
+  color: var(--color-text-inverse);
+}
+
+.updates__hero h1 {
+  margin: 0 0 var(--space-2);
+  font-size: clamp(1.75rem, 3.5vw, 2.5rem);
+}
+
+.updates__hero p {
+  margin: 0;
+  color: rgba(255, 255, 255, 0.86);
+}
+
+.updates__body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+  padding-top: var(--space-8);
+  padding-bottom: var(--space-12);
+}
+
+.updates__grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: var(--space-6);
+}
+
+.updates__events {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-5);
+}
+
+.updates__more {
+  align-self: center;
+}
+
+@media (max-width: 760px) {
+  .updates__events {
+    grid-template-columns: 1fr;
+  }
+
+  .updates__grid {
+    grid-template-columns: 1fr;
+  }
+}

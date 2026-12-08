@@ -1,0 +1,22 @@
+{
+  "name": "eiu-portal",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Евразия эл аралык университетинин порталы (LMS + студенттик кабинет)",
+  "workspaces": [
+    "backend",
+    "frontend"
+  ],
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "dev:backend": "npm run dev -w backend",
+    "dev:frontend": "npm run dev -w frontend",
+    "build": "npm run build -w backend && npm run build -w frontend",
+    "typecheck": "npm run typecheck -w backend && npm run typecheck -w frontend",
+    "db:migrate": "npm run db:migrate -w backend",
+    "db:seed": "npm run db:seed -w backend",
+    "vercel-build": "npm run prisma:generate -w backend && npm run db:deploy -w backend && npm run build -w frontend"
+  }
+}

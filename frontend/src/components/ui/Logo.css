@@ -1,0 +1,16 @@
+/* Университеттин логотиби */
+.logo {
+  display: block;
+  flex-shrink: 0;
+  border-radius: var(--radius-full);
+  object-fit: contain;
+  background: var(--color-white);
+}
+
+.logo--fallback {
+  display: grid;
+  place-items: center;
+  border-radius: var(--radius-md);
+  background: linear-gradient(135deg, var(--color-primary-bright), var(--color-primary));
+  color: var(--color-text-inverse);
+}

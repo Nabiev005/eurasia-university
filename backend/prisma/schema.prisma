@@ -1,0 +1,233 @@
+// Евразия эл аралык университети — порталдын маалымат базасы
+
+generator client {
+  provider      = "prisma-client-js"
+  // native — жергиликтүү машина; rhel-openssl-3.0.x — Vercel Functions (Amazon Linux 2023)
+  binaryTargets = ["native", "rhel-openssl-3.0.x"]
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  ADMIN
+  DEAN
+  TEACHER
+  STUDENT
+}
+
+enum LessonType {
+  LECTURE
+  PRACTICE
+  LAB
+}
+
+enum AttendanceStatus {
+  PRESENT
+  ABSENT
+  LATE
+  EXCUSED
+}
+
+enum RequestType {
+  STUDY_CERTIFICATE
+  MILITARY_CERTIFICATE
+  SCHOLARSHIP_CERTIFICATE
+  ACADEMIC_TRANSCRIPT
+}
+
+enum RequestStatus {
+  PENDING
+  APPROVED
+  REJECTED
+}
+
+model User {
+  id           String   @id @default(cuid())
+  email        String?  @unique // Google аркылуу кирүү үчүн (милдеттүү эмес)
+  login        String?  @unique // админ берген логин (кичине тамга менен сакталат)
+  passwordHash String?  // админ берген сырсөздүн bcrypt хеши
+  googleId     String?  @unique // Google'дун "sub" идентификатору (биринчи кирүүдө байланат)
+  avatarUrl    String?
+  lastLoginAt  DateTime?
+  firstName    String
+  lastName     String
+  middleName   String?
+  role         Role     @default(STUDENT)
+  phone        String?
+  isActive     Boolean  @default(true)
+  studentId    String?  @unique // студенттик билеттин номери (студенттер үчүн милдеттүү)
+  groupId      String?
+  group        Group?   @relation(fields: [groupId], references: [id], onDelete: SetNull)
+  facultyId    String?
+  faculty      Faculty? @relation(fields: [facultyId], references: [id], onDelete: SetNull)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  grades          Grade[]
+  attendance      Attendance[]
+  requests        CertificateRequest[]
+  teachingCourses Course[]
+  lessons         ScheduleEntry[]
+  news            News[]
+
+  @@index([role])
+  @@index([groupId])
+}
+
+model Faculty {
+  id          String   @id @default(cuid())
+  name        String
+  code        String   @unique
+  description String?
+  deanName    String?
+  createdAt   DateTime @default(now())
+
+  groups  Group[]
+  users   User[]
+  courses Course[]
+}
+
+model Group {
+  id        String   @id @default(cuid())
+  name      String   @unique
+  year      Int      @default(1)
+  facultyId String
+  faculty   Faculty  @relation(fields: [facultyId], references: [id], onDelete: Restrict)
+  createdAt DateTime @default(now())
+
+  students User[]
+  schedule ScheduleEntry[]
+  courses  Course[]
+}
+
+model Course {
+  id          String   @id @default(cuid())
+  name        String
+  code        String   @unique
+  credits     Int      @default(3)
+  semester    Int      @default(1)
+  description String?
+  facultyId   String?
+  faculty     Faculty? @relation(fields: [facultyId], references: [id], onDelete: SetNull)
+  teacherId   String?
+  teacher     User?    @relation(fields: [teacherId], references: [id], onDelete: SetNull)
+  createdAt   DateTime @default(now())
+
+  groups     Group[]
+  materials  CourseMaterial[]
+  grades     Grade[]
+  attendance Attendance[]
+  schedule   ScheduleEntry[]
+}
+
+model CourseMaterial {
+  id          String   @id @default(cuid())
+  courseId    String
+  course      Course   @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  title       String
+  type        String   @default("LECTURE") // LECTURE | ASSIGNMENT | LINK | FILE
+  url         String?
+  description String?
+  createdAt   DateTime @default(now())
+
+  @@index([courseId])
+}
+
+model ScheduleEntry {
+  id        String     @id @default(cuid())
+  groupId   String
+  group     Group      @relation(fields: [groupId], references: [id], onDelete: Cascade)
+  courseId  String
+  course    Course     @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  teacherId String?
+  teacher   User?      @relation(fields: [teacherId], references: [id], onDelete: SetNull)
+  dayOfWeek Int // 1 = дүйшөмбү ... 6 = ишемби
+  startTime String // "08:00"
+  endTime   String // "09:20"
+  room      String
+  type      LessonType @default(LECTURE)
+
+  @@index([groupId, dayOfWeek])
+  @@index([teacherId, dayOfWeek])
+}
+
+model Grade {
+  id        String   @id @default(cuid())
+  studentId String
+  student   User     @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  courseId  String
+  course    Course   @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  module1   Float    @default(0) // max 30
+  module2   Float    @default(0) // max 30
+  exam      Float    @default(0) // max 40
+  updatedAt DateTime @updatedAt
+
+  @@unique([studentId, courseId])
+}
+
+model Attendance {
+  id        String           @id @default(cuid())
+  studentId String
+  student   User             @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  courseId  String
+  course    Course           @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  date      DateTime         @db.Date
+  status    AttendanceStatus @default(PRESENT)
+  note      String?
+
+  @@unique([studentId, courseId, date])
+  @@index([courseId, date])
+}
+
+model Book {
+  id          String   @id @default(cuid())
+  title       String
+  author      String
+  year        Int?
+  category    String
+  isbn        String?
+  description String?
+  fileUrl     String?
+  coverColor  String?
+  createdAt   DateTime @default(now())
+
+  @@index([category])
+}
+
+model News {
+  id        String   @id @default(cuid())
+  title     String
+  summary   String
+  content   String
+  category  String   @default("general")
+  imageUrl  String?
+  /// Иш-чаралар үчүн: качан жана кайда өтөт.
+  eventDate DateTime?
+  location  String?
+  published Boolean  @default(true)
+  authorId  String?
+  author    User?    @relation(fields: [authorId], references: [id], onDelete: SetNull)
+  createdAt DateTime @default(now())
+
+  @@index([published, createdAt])
+  @@index([published, eventDate])
+}
+
+model CertificateRequest {
+  id               String        @id @default(cuid())
+  userId           String
+  user             User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  type             RequestType
+  purpose          String?
+  status           RequestStatus @default(PENDING)
+  comment          String?
+  verificationCode String?       @unique
+  issuedAt         DateTime?
+  createdAt        DateTime      @default(now())
+
+  @@index([userId])
+  @@index([status])
+}

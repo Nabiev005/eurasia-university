@@ -1,0 +1,118 @@
+.verify {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-height: 100vh;
+  padding: var(--space-6) var(--space-4) var(--space-10);
+  background:
+    radial-gradient(circle at 50% -10%, var(--color-primary-soft), transparent 55%),
+    var(--color-bg);
+}
+
+.verify__top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  width: 100%;
+  max-width: 560px;
+  margin-bottom: var(--space-8);
+}
+
+.verify__brand {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-semibold);
+}
+
+.verify__logo {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: var(--radius-sm);
+  background: var(--color-primary);
+  color: var(--color-white);
+}
+
+.verify__card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+  width: 100%;
+  max-width: 560px;
+  padding: var(--space-8);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-xl);
+  box-shadow: var(--shadow-md);
+}
+
+.verify__title {
+  font-size: var(--text-xl);
+}
+
+.verify__loading {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.verify__status {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  padding: var(--space-4) var(--space-5);
+  border-radius: var(--radius-lg);
+}
+
+.verify__status strong {
+  display: block;
+  font-size: var(--text-md);
+}
+
+.verify__status p {
+  font-size: var(--text-sm);
+}
+
+.verify__status--valid {
+  background: var(--color-success-soft);
+  color: #166534;
+}
+
+.verify__status--invalid {
+  background: var(--color-danger-soft);
+  color: #991b1b;
+}
+
+.verify__details {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: var(--space-3) var(--space-6);
+  margin: 0;
+  font-size: var(--text-sm);
+}
+
+.verify__details dt {
+  color: var(--color-text-muted);
+}
+
+.verify__details dd {
+  margin: 0;
+  font-weight: var(--weight-medium);
+}
+
+@media (max-width: 640px) {
+  .verify__card {
+    padding: var(--space-5);
+  }
+  .verify__details {
+    grid-template-columns: 1fr;
+    gap: var(--space-1);
+  }
+  .verify__details dd {
+    margin-bottom: var(--space-2);
+  }
+}

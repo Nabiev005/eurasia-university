@@ -1,0 +1,227 @@
+/* ==========================================================================
+   Анимациялар: keyframes, утилита класстары жана жалпы кирүү эффекттери.
+   Убакыттар tokens.css'те (--duration-slow, --ease-out, --stagger).
+   prefers-reduced-motion global.css'те өчүрүлөт.
+   ========================================================================== */
+
+@keyframes anim-fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes anim-fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(var(--reveal-distance));
+  }
+}
+
+@keyframes anim-scale-in {
+  from {
+    opacity: 0;
+    transform: scale(0.94) translateY(12px);
+  }
+}
+
+@keyframes anim-slide-left {
+  from {
+    opacity: 0;
+    transform: translateX(-32px);
+  }
+}
+
+@keyframes anim-slide-right {
+  from {
+    opacity: 0;
+    transform: translateX(32px);
+  }
+}
+
+@keyframes anim-float {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+  50% {
+    transform: translate3d(0, -14px, 0);
+  }
+}
+
+@keyframes anim-drift {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(24px, -18px, 0) scale(1.08);
+  }
+}
+
+@keyframes anim-pulse-ring {
+  0% {
+    box-shadow: 0 0 0 0 rgba(255, 255, 255, 0.45);
+  }
+  100% {
+    box-shadow: 0 0 0 14px rgba(255, 255, 255, 0);
+  }
+}
+
+/* ---------- Утилиталар ---------- */
+.anim-fade-in,
+.anim-fade-up,
+.anim-scale-in,
+.anim-slide-left,
+.anim-slide-right {
+  animation-duration: var(--duration-slow);
+  animation-timing-function: var(--ease-out);
+  animation-fill-mode: backwards;
+  animation-delay: var(--delay, 0ms);
+}
+
+.anim-fade-in {
+  animation-name: anim-fade-in;
+}
+
+.anim-fade-up {
+  animation-name: anim-fade-up;
+}
+
+.anim-scale-in {
+  animation-name: anim-scale-in;
+}
+
+.anim-slide-left {
+  animation-name: anim-slide-left;
+}
+
+.anim-slide-right {
+  animation-name: anim-slide-right;
+}
+
+.anim-float {
+  animation: anim-float 6s ease-in-out infinite;
+}
+
+/* Балдарын кезеги менен чыгаруу: .anim-stagger > * */
+.anim-stagger > * {
+  animation: anim-fade-up var(--duration-slow) var(--ease-out) backwards;
+  animation-delay: calc(var(--stagger-base, 0ms) + var(--i, 0) * var(--stagger));
+}
+
+/* ---------- Скролл менен чыгуу (useReveal хугу .is-visible кошот) ----------
+   Keyframes колдонулат: transition'дон айырмаланып, карточкалардын hover
+   эффекттерине жана өз opacity'сине тийбейт. */
+.reveal:not(.is-visible),
+.reveal-group:not(.is-visible) > * {
+  opacity: 0;
+}
+
+.reveal.is-visible {
+  animation: anim-fade-up var(--duration-slow) var(--ease-out) backwards;
+  animation-delay: var(--delay, 0ms);
+}
+
+.reveal-group.is-visible > * {
+  animation: anim-fade-up var(--duration-slow) var(--ease-out) backwards;
+  animation-delay: calc(var(--i, 0) * var(--stagger));
+}
+
+/* Кезек номерлери: 1–12-бала (андан кийинкилери 12-нин кечигүүсү менен) */
+.reveal-group > :nth-child(2),
+.anim-stagger > :nth-child(2) { --i: 1; }
+.reveal-group > :nth-child(3),
+.anim-stagger > :nth-child(3) { --i: 2; }
+.reveal-group > :nth-child(4),
+.anim-stagger > :nth-child(4) { --i: 3; }
+.reveal-group > :nth-child(5),
+.anim-stagger > :nth-child(5) { --i: 4; }
+.reveal-group > :nth-child(6),
+.anim-stagger > :nth-child(6) { --i: 5; }
+.reveal-group > :nth-child(7),
+.anim-stagger > :nth-child(7) { --i: 6; }
+.reveal-group > :nth-child(8),
+.anim-stagger > :nth-child(8) { --i: 7; }
+.reveal-group > :nth-child(9),
+.anim-stagger > :nth-child(9) { --i: 8; }
+.reveal-group > :nth-child(10),
+.anim-stagger > :nth-child(10) { --i: 9; }
+.reveal-group > :nth-child(11),
+.anim-stagger > :nth-child(11) { --i: 10; }
+.reveal-group > :nth-child(n + 12),
+.anim-stagger > :nth-child(n + 12) { --i: 11; }
+
+/* ---------- Кабинет: бардык барактар жана карточкалар ---------- */
+.page {
+  animation: anim-fade-up var(--duration-slow) var(--ease-out) backwards;
+}
+
+.page-header {
+  animation: anim-fade-in var(--duration-slow) var(--ease-out) backwards;
+}
+
+.grid-kpi > *,
+.grid-cards > * {
+  animation: anim-fade-up var(--duration-slow) var(--ease-out) backwards;
+}
+
+.grid-kpi > :nth-child(2),
+.grid-cards > :nth-child(2) { animation-delay: calc(var(--stagger) * 1); }
+.grid-kpi > :nth-child(3),
+.grid-cards > :nth-child(3) { animation-delay: calc(var(--stagger) * 2); }
+.grid-kpi > :nth-child(4),
+.grid-cards > :nth-child(4) { animation-delay: calc(var(--stagger) * 3); }
+.grid-kpi > :nth-child(5),
+.grid-cards > :nth-child(5) { animation-delay: calc(var(--stagger) * 4); }
+.grid-kpi > :nth-child(6),
+.grid-cards > :nth-child(6) { animation-delay: calc(var(--stagger) * 5); }
+.grid-cards > :nth-child(n + 7) { animation-delay: calc(var(--stagger) * 6); }
+
+/* Таблицанын саптары жумшак пайда болот */
+.table tbody tr {
+  animation: anim-fade-in var(--duration) var(--ease-out) backwards;
+}
+
+/* ---------- Баскычтар: басканда жумшак "кысылуу" ---------- */
+.btn {
+  transition:
+    background var(--duration-fast) var(--ease),
+    color var(--duration-fast) var(--ease),
+    border-color var(--duration-fast) var(--ease),
+    box-shadow var(--duration) var(--ease),
+    transform var(--duration-fast) var(--ease);
+}
+
+.btn--primary:hover:not(:disabled) {
+  box-shadow: 0 6px 16px -6px var(--color-primary-ring);
+}
+
+.btn:active:not(:disabled) {
+  transform: scale(0.97);
+}
+
+.card {
+  transition:
+    box-shadow var(--duration) var(--ease),
+    border-color var(--duration) var(--ease);
+}
+
+.chip {
+  transition:
+    background var(--duration-fast) var(--ease),
+    color var(--duration-fast) var(--ease),
+    border-color var(--duration-fast) var(--ease),
+    transform var(--duration-fast) var(--ease);
+}
+
+.chip:active {
+  transform: scale(0.95);
+}
+
+/* Кыймылды азайтуу каалаганда скролл-эффекттер дароо көрүнөт */
+@media (prefers-reduced-motion: reduce) {
+  .reveal:not(.is-visible),
+  .reveal-group:not(.is-visible) > * {
+    opacity: 1;
+  }
+}

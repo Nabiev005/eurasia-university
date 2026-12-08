@@ -1,0 +1,111 @@
+.admin-panel__toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: var(--space-4) var(--space-5);
+  border-bottom: 1px solid var(--color-border);
+}
+
+.admin-panel__filters {
+  display: flex;
+  flex: 1;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+}
+
+.admin-panel__filters .select {
+  width: auto;
+  min-width: 170px;
+}
+
+.admin-panel__readonly {
+  font-size: var(--text-sm);
+  color: var(--color-text-muted);
+}
+
+.admin-panel__pagination {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-5);
+  border-top: 1px solid var(--color-border);
+  font-size: var(--text-sm);
+  color: var(--color-text-muted);
+}
+
+.admin-panel__pagination div {
+  display: flex;
+  gap: var(--space-2);
+}
+
+.admin-person {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-width: 200px;
+}
+
+.admin-person__avatar {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 34px;
+  height: 34px;
+  border-radius: var(--radius-full);
+  background: var(--color-primary-soft);
+  color: var(--color-primary-hover);
+  font-size: var(--text-xs);
+  font-weight: var(--weight-semibold);
+}
+
+.admin-person__info {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.admin-person__info span {
+  font-size: var(--text-xs);
+  color: var(--color-text-muted);
+}
+
+.admin-code {
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  font-weight: var(--weight-semibold);
+  color: var(--color-primary-hover);
+}
+
+.admin-groups-picker {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  max-height: 160px;
+  padding: var(--space-3);
+  overflow-y: auto;
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-md);
+}
+
+.admin-groups-picker .checkbox {
+  padding: var(--space-1) var(--space-2);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-full);
+}
+
+@media (max-width: 640px) {
+  .admin-panel__toolbar {
+    padding: var(--space-3) var(--space-4);
+  }
+  .admin-panel__filters .select,
+  .admin-panel__filters .search-input {
+    flex: 1 1 100%;
+    min-width: 0;
+  }
+  .admin-panel__toolbar > .btn {
+    width: 100%;
+  }
+}
