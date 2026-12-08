@@ -70,6 +70,29 @@ export const publicService = {
     return { items, total, page, pageSize };
   },
 
+  /** Google үчүн sitemap.xml: ачык барактар + жарыяланган бардык жаңылыктар. */
+  async sitemap(baseUrl: string) {
+    const news = await prisma.news.findMany({
+      where: { published: true },
+      select: { id: true, createdAt: true },
+      orderBy: { createdAt: 'desc' },
+      take: 5000,
+    });
+    const latest = news.reduce<Date | null>((max, n) => (!max || n.createdAt > max ? n.createdAt : max), null);
+    const url = (loc: string, lastmod: Date | null, changefreq: string, priority: string) =>
+      `  <url><loc>${baseUrl}${loc}</loc>${lastmod ? `<lastmod>${lastmod.toISOString()}</lastmod>` : ''}` +
+      `<changefreq>${changefreq}</changefreq><priority>${priority}</priority></url>`;
+    return [
+      '<?xml version="1.0" encoding="UTF-8"?>',
+      '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',
+      url('/', latest, 'daily', '1.0'),
+      url('/updates', latest, 'daily', '0.8'),
+      url('/updates?category=events', latest, 'daily', '0.7'),
+      ...news.map((n) => url(`/updates/${n.id}`, n.createdAt, 'monthly', '0.6')),
+      '</urlset>',
+    ].join('\n');
+  },
+
   async getNews(id: string) {
     const item = await prisma.news.findFirst({
       where: { id, published: true },

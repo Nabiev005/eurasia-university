@@ -18,6 +18,12 @@ export const publicController = {
   async listNews(req: Request, res: Response) {
     res.set('Cache-Control', CACHE).json(await publicService.listNews(publicNewsQuery.parse(req.query)));
   },
+  async sitemap(_req: Request, res: Response) {
+    const base = env.PUBLIC_APP_URL.replace(/\/+$/, '');
+    res
+      .set({ 'Content-Type': 'application/xml; charset=utf-8', 'Cache-Control': 'public, max-age=3600' })
+      .send(await publicService.sitemap(base));
+  },
   async getNews(req: Request, res: Response) {
     res.set('Cache-Control', CACHE).json(await publicService.getNews(idParam.parse(req.params).id));
   },

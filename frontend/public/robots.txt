@@ -1,0 +1,15 @@
+# ЕАУ Портал — издөө системалары үчүн
+User-agent: *
+Allow: /
+Disallow: /api/
+Disallow: /dashboard
+Disallow: /admin
+Disallow: /news
+Disallow: /schedule
+Disallow: /grades
+Disallow: /courses
+Disallow: /attendance
+Disallow: /library
+Disallow: /requests
+
+Sitemap: https://www.emulms.online/sitemap.xml

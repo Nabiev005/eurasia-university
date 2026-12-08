@@ -4,6 +4,7 @@
  * Бош калган талаа баракта көрсөтүлбөйт.
  */
 interface SiteConfig {
+  url: string;
   address: string;
   phone: string;
   email: string;
@@ -12,6 +13,8 @@ interface SiteConfig {
 }
 
 export const SITE: SiteConfig = {
+  /** Сайттын расмий дареги (аягында / жок) */
+  url: 'https://www.emulms.online',
   /** Мисалы: 'Бишкек ш., ... көчөсү, 00' */
   address: '',
   /** Мисалы: '+996 312 00-00-00' */
