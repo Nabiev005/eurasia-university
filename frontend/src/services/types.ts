@@ -264,7 +264,17 @@ export interface PublicHome {
 export interface CertificateRequest {
   id: string;
   userId: string;
-  type: RequestType;
+  /** Эски суроо-талаптарда гана; жаңыларында title/templateId */
+  type: RequestType | null;
+  templateId: string | null;
+  title: string | null;
+  /** Бекитилгенде сакталган справканын тексти жана кол коюучу */
+  heading: string | null;
+  body: string | null;
+  signerName: string | null;
+  signerPosition: string | null;
+  signatureUrl: string | null;
+  stampUrl: string | null;
   purpose: string | null;
   status: RequestStatus;
   comment: string | null;
@@ -282,11 +292,33 @@ export interface CertificateRequest {
   };
 }
 
+export interface CertificateTemplate {
+  id: string;
+  title: string;
+  heading: string;
+  body: string;
+  isActive: boolean;
+  sortOrder: number;
+}
+
+export type TemplateInput = Pick<CertificateTemplate, 'title' | 'heading' | 'body' | 'isActive' | 'sortOrder'>;
+
+export interface SignerProfile {
+  firstName: string;
+  lastName: string;
+  position: string | null;
+  signatureUrl: string | null;
+  stampUrl: string | null;
+}
+
 export interface VerifyResult {
   valid: boolean;
   id: string;
-  type: RequestType;
+  type: RequestType | null;
+  title: string | null;
   issuedAt: string;
+  signerName: string | null;
+  signerPosition: string | null;
   student: { fullName: string; studentId: string | null; group: string | null; year: number | null; faculty: string | null };
 }
 

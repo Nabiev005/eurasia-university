@@ -72,9 +72,18 @@ export default function VerifyPage() {
               <dt>{t('verify.faculty')}</dt>
               <dd>{data.student.faculty ?? '—'}</dd>
               <dt>{t('verify.type')}</dt>
-              <dd>{t(`requests.types.${data.type}`)}</dd>
+              <dd>{data.title ?? (data.type ? t(`requests.types.${data.type}`) : '—')}</dd>
               <dt>{t('verify.issuedAt')}</dt>
               <dd>{formatDate(data.issuedAt)}</dd>
+              {data.signerName && (
+                <>
+                  <dt>{t('verify.signedBy')}</dt>
+                  <dd>
+                    {data.signerName}
+                    {data.signerPosition ? ` · ${data.signerPosition}` : ''}
+                  </dd>
+                </>
+              )}
             </dl>
           </>
         )}

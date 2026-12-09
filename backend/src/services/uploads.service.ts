@@ -47,7 +47,7 @@ export const uploadsService = {
   /**
    * Эч жерге байланбаган сүрөттөрдү тазалоо: форма толтурулбай жабылса жүктөлгөн
    * файл базада калып калат. 1 күндөн эски жана эч бир жаңылыкка/китепке
-   * тиешеси жок файлдар өчүрүлөт. Саатына бир жолудан көп иштебейт.
+   * тиешеси жок (жаңылык, китеп, кол/мөөр, берилген справка) файлдар өчүрүлөт. Саатына бир жолудан көп иштебейт.
    */
   async sweepOrphans(force = false) {
     if (!force && Date.now() - lastSweep < 60 * 60 * 1000) return 0;
@@ -59,7 +59,15 @@ export const uploadsService = {
           SELECT 1 FROM "News" n
           WHERE n."imageUrl" = '/api/uploads/' || u.id OR ('/api/uploads/' || u.id) = ANY(n.images)
         )
-        AND NOT EXISTS (SELECT 1 FROM "Book" b WHERE b."coverUrl" = '/api/uploads/' || u.id)`;
+        AND NOT EXISTS (SELECT 1 FROM "Book" b WHERE b."coverUrl" = '/api/uploads/' || u.id)
+        AND NOT EXISTS (
+          SELECT 1 FROM "User" us
+          WHERE us."signatureUrl" = '/api/uploads/' || u.id OR us."stampUrl" = '/api/uploads/' || u.id
+        )
+        AND NOT EXISTS (
+          SELECT 1 FROM "CertificateRequest" cr
+          WHERE cr."signatureUrl" = '/api/uploads/' || u.id OR cr."stampUrl" = '/api/uploads/' || u.id
+        )`;
   },
 
   /** Сүрөт алмашканда же жазуу өчкөндө эски файлды тазалайт (тышкы шилтемелерге тийбейт). */

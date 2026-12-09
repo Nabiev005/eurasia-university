@@ -70,6 +70,15 @@ Authorized JavaScript origins: `http://localhost:5173`, `https://www.emulms.onli
 - **2FA (TOTP)**: `utils/totp.ts` (RFC 6238, өз ишке ашыруу). Кирүүдө `{ mfaRequired, mfaToken }` (5 мүн.) →
   `POST /auth/2fa`. Ачкыч базада ачык сакталат (JWT_SECRET алмашса бузулбасын). Телефон жоголсо: админ
   «Колдонуучулар»дан өчүрөт же `npm run reset-2fa -w backend -- --login <логин/почта>`.
+- **Справкалар — шаблондор, кол жана мөөр**: `CertificateTemplate` (базада, деканат «Шаблондор» терезесинен
+  кошот/оңдойт; колдонулган шаблон өчүрүлбөй жашырылат). Белгилер `{аты_жөнү} {факультет} {курс} {группа}
+  {студ_билет} {максаты} {окуу_жылы} {күнү}` — `requests.service.ts → renderTemplate` жана фронтенддеги
+  `TemplatesModal.tsx → PLACEHOLDERS` бирдей болушу керек. Декан/админ «Кол жана мөөр» терезесинен колунун жана
+  мөөрдүн сүрөтүн жүктөйт (`User.signatureUrl/stampUrl/position`; ак фон браузерде тунук кылынат —
+  `utils/image.ts → prepareSignatureImage`). Бекитүүдө (`SIGNER_NOT_READY` — кол/мөөр жок болсо) текст, кол коюучу
+  жана сүрөттөр `CertificateRequest`'ке көчүрүлөт: шаблон же кол кийин алмашса да берилген справка өзгөрбөйт.
+  Эски суроо-талаптарда `type` (enum) гана бар — `requestTitle()` экөөнү тең көрсөтөт.
+  `sweepOrphans` кол/мөөр файлдарын (User жана CertificateRequest) өчүрбөйт.
 - **Абитуриенттер**: ачык `/admissions` барагы + форма (`POST /public/applications`, саатына 5, `website` — бот тузагы),
   админде «Арыздар» өтмөгү. **Факультеттин ачык барагы** `/faculties/:id` (sitemap'те бар).
 - **Аналитика** `/analytics` (`analytics:view`: админ, декан — декан өз факультети менен): группалар боюнча GPA,

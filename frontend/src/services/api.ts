@@ -15,6 +15,7 @@ import type {
   AttendanceStatus,
   Book,
   CertificateRequest,
+  CertificateTemplate,
   Course,
   CourseMaterial,
   CurrentUser,
@@ -30,7 +31,8 @@ import type {
   PublicNewsCard,
   Paginated,
   RequestStatus,
-  RequestType,
+  SignerProfile,
+  TemplateInput,
   Role,
   ScheduleEntry,
   StudentRef,
@@ -270,8 +272,16 @@ export const publicApi = {
 export const requestsApi = {
   my: () => data(api.get<CertificateRequest[]>('/requests/my')),
   list: (status?: RequestStatus) => data(api.get<CertificateRequest[]>('/requests', { params: { status } })),
-  create: (body: { type: RequestType; purpose?: string }) => data(api.post<CertificateRequest>('/requests', body)),
-  review: (id: string, body: { status: 'APPROVED' | 'REJECTED'; comment?: string }) =>
+  create: (body: { templateId: string; purpose?: string }) => data(api.post<CertificateRequest>('/requests', body)),
+  preview: (id: string) => data(api.get<{ heading: string; body: string }>(`/requests/${id}/preview`)),
+  templates: () => data(api.get<CertificateTemplate[]>('/requests/templates')),
+  createTemplate: (body: TemplateInput) => data(api.post<CertificateTemplate>('/requests/templates', body)),
+  updateTemplate: (id: string, body: TemplateInput) => data(api.put<CertificateTemplate>(`/requests/templates/${id}`, body)),
+  deleteTemplate: (id: string) => data(api.delete<{ deleted: boolean; hidden: boolean }>(`/requests/templates/${id}`)),
+  signer: () => data(api.get<SignerProfile>('/requests/signer')),
+  updateSigner: (body: { position: string | null; signatureUrl: string | null; stampUrl: string | null }) =>
+    data(api.put<SignerProfile>('/requests/signer', body)),
+  review: (id: string, body: { status: 'APPROVED' | 'REJECTED'; comment?: string; heading?: string; body?: string }) =>
     data(api.patch<CertificateRequest>(`/requests/${id}`, body)),
   verify: (code: string) => data(api.get<VerifyResult>(`/requests/verify/${encodeURIComponent(code)}`)),
 };

@@ -186,6 +186,90 @@
   margin-top: var(--space-6);
 }
 
+.certificate__sign-block {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.certificate__issued {
+  font-size: var(--text-sm);
+}
+
+/* Кол коюучунун сабы: кызматы — колу (мөөр үстүндө) — аты */
+.certificate__sign {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  font-size: var(--text-sm);
+}
+
+.certificate__sign-position {
+  max-width: 220px;
+  font-weight: var(--weight-medium);
+  line-height: 1.35;
+}
+
+.certificate__sign-mark {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 170px;
+  height: 90px;
+  flex-shrink: 0;
+  border-bottom: 1px solid var(--color-text);
+}
+
+.certificate__signature-img {
+  position: relative;
+  z-index: 2;
+  max-width: 160px;
+  max-height: 80px;
+  object-fit: contain;
+}
+
+.certificate__stamp {
+  position: absolute;
+  z-index: 1;
+  left: 50%;
+  top: 50%;
+  width: 130px;
+  height: 130px;
+  object-fit: contain;
+  transform: translate(-35%, -45%) rotate(-8deg);
+  opacity: 0.88;
+  mix-blend-mode: multiply;
+  pointer-events: none;
+}
+
+.certificate__sign-name {
+  white-space: nowrap;
+  font-weight: var(--weight-medium);
+}
+
+.certificate__sign--preview {
+  padding: var(--space-6) var(--space-4) var(--space-8);
+  border: 1px dashed var(--color-border-strong);
+  border-radius: var(--radius-md);
+  background: var(--color-white);
+}
+
+.certificate--mini {
+  padding: var(--space-4);
+  font-size: var(--text-sm);
+  gap: var(--space-2);
+}
+
+.certificate--mini .certificate__heading {
+  margin-top: 0;
+  font-size: var(--text-md);
+}
+
+.certificate__body {
+  white-space: pre-line;
+}
+
 .certificate__signature {
   margin-top: var(--space-8);
   padding-top: var(--space-1);
@@ -206,6 +290,180 @@
   line-height: 1.4;
 }
 
+/* ---------- Деканат: эскертүү, кол/мөөр, шаблондор ---------- */
+.requests__warning {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid #fcd34d;
+  border-radius: var(--radius-md);
+  background: var(--color-warning-soft, #fffbeb);
+  color: #92400e;
+  font-size: var(--text-sm);
+}
+
+.requests__warning span {
+  flex: 1;
+  min-width: 200px;
+}
+
+.requests__text {
+  min-height: 220px;
+  line-height: 1.6;
+}
+
+.requests__types {
+  max-height: 420px;
+  overflow-y: auto;
+}
+
+.signer__grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-4);
+}
+
+.signer__drop {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-1);
+  height: 150px;
+  padding: var(--space-3);
+  border: 2px dashed var(--color-border-strong);
+  border-radius: var(--radius-lg);
+  /* шахмат фон — тунук жерлер көрүнсүн */
+  background-color: var(--color-white);
+  background-image:
+    linear-gradient(45deg, #eef2f7 25%, transparent 25%),
+    linear-gradient(-45deg, #eef2f7 25%, transparent 25%),
+    linear-gradient(45deg, transparent 75%, #eef2f7 75%),
+    linear-gradient(-45deg, transparent 75%, #eef2f7 75%);
+  background-size: 16px 16px;
+  background-position: 0 0, 0 8px, 8px -8px, -8px 0;
+  color: var(--color-text-muted);
+  font: inherit;
+  cursor: pointer;
+}
+
+.signer__drop:hover {
+  border-color: var(--color-primary);
+}
+
+.signer__drop img {
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+}
+
+.signer__drop strong {
+  color: var(--color-text);
+  font-size: var(--text-sm);
+}
+
+.signer__row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  flex-wrap: wrap;
+}
+
+.signer__preview {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.templates {
+  display: grid;
+  grid-template-columns: 220px 1fr;
+  gap: var(--space-5);
+  min-height: 420px;
+}
+
+.templates__list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding-right: var(--space-4);
+  border-right: 1px solid var(--color-border);
+}
+
+.templates__list ul {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.templates__item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  width: 100%;
+  padding: var(--space-2) var(--space-3);
+  border: none;
+  border-radius: var(--radius-md);
+  background: none;
+  color: var(--color-text);
+  font: inherit;
+  font-size: var(--text-sm);
+  text-align: left;
+  cursor: pointer;
+}
+
+.templates__item:hover {
+  background: var(--color-surface-muted);
+}
+
+.templates__item--active,
+.templates__item--active:hover {
+  background: var(--color-primary-soft);
+  color: var(--color-primary-hover);
+  font-weight: var(--weight-medium);
+}
+
+.templates__row {
+  display: grid;
+  grid-template-columns: 1fr 110px;
+  gap: var(--space-3);
+}
+
+.templates__chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+  margin-bottom: var(--space-1);
+}
+
+.templates__chips .chip {
+  font-size: var(--text-xs);
+}
+
+.templates__body {
+  min-height: 200px;
+  line-height: 1.6;
+}
+
+.templates__preview {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.templates__actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--space-2);
+}
+
 @media (max-width: 1023px) {
   .requests__layout {
     grid-template-columns: 1fr;
@@ -213,6 +471,21 @@
 }
 
 @media (max-width: 640px) {
+  .signer__grid,
+  .templates {
+    grid-template-columns: 1fr;
+  }
+  .templates__list {
+    padding-right: 0;
+    padding-bottom: var(--space-3);
+    border-right: none;
+    border-bottom: 1px solid var(--color-border);
+  }
+  .certificate__sign {
+    flex-wrap: wrap;
+    justify-content: center;
+    text-align: center;
+  }
   .certificate {
     padding: var(--space-4);
     font-size: var(--text-sm);

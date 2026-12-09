@@ -114,10 +114,10 @@ router.get('/attendance/my', can('attendance:read_own'), attendanceController.my
 router.get('/attendance', can('attendance:read_all'), attendanceController.list);
 router.post('/attendance/bulk', can('attendance:manage'), attendanceController.bulk);
 
-// uploads (сүрөттөр): жаңылык же китепкана башкара алгандар гана
+// uploads (сүрөттөр): жаңылык, китепкана же справка (кол/мөөр) башкара алгандар гана
 router.post(
   '/uploads',
-  can('news:manage', 'library:manage'),
+  can('news:manage', 'library:manage', 'requests:manage'),
   express.raw({ type: ['image/jpeg', 'image/png', 'image/webp'], limit: MAX_UPLOAD_BYTES }),
   uploadsController.create,
 );
@@ -139,6 +139,14 @@ router.delete('/news/:id', can('news:manage'), newsController.remove);
 router.get('/requests/my', can('requests:read_own'), requestsController.my);
 router.post('/requests', can('requests:create'), requestsController.create);
 router.get('/requests', can('requests:manage'), requestsController.list);
+// шаблондор жана кол коюучу — ':id' маршруттарынан мурун турушу керек
+router.get('/requests/templates', can('requests:create', 'requests:manage'), requestsController.templates);
+router.post('/requests/templates', can('requests:manage'), requestsController.createTemplate);
+router.put('/requests/templates/:id', can('requests:manage'), requestsController.updateTemplate);
+router.delete('/requests/templates/:id', can('requests:manage'), requestsController.deleteTemplate);
+router.get('/requests/signer', can('requests:manage'), requestsController.signer);
+router.put('/requests/signer', can('requests:manage'), requestsController.updateSigner);
+router.get('/requests/:id/preview', can('requests:manage'), requestsController.preview);
 router.patch('/requests/:id', can('requests:manage'), requestsController.review);
 
 // абитуриенттердин арыздары
