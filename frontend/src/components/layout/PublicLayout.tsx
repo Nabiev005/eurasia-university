@@ -63,6 +63,9 @@ export function PublicLayout() {
                 {t(`landing.nav.${s}`)}
               </Link>
             ))}
+            <Link to="/admissions" className="public-nav__link public-nav__link--accent">
+              {t('landing.nav.admissions')}
+            </Link>
           </nav>
 
           <div className="public-header__actions">
@@ -94,6 +97,9 @@ export function PublicLayout() {
                 {t(`landing.nav.${s}`)}
               </Link>
             ))}
+            <Link to="/admissions" className="public-mobile-menu__link">
+              {t('landing.nav.admissions')}
+            </Link>
             <div className="public-mobile-menu__account">{accountButton}</div>
           </div>
         )}
@@ -123,6 +129,7 @@ export function PublicLayout() {
                 {t(`landing.nav.${s}`)}
               </Link>
             ))}
+            <Link to="/admissions">{t('landing.nav.admissions')}</Link>
           </div>
 
           <div className="public-footer__col">

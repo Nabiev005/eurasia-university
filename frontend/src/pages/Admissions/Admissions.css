@@ -1,0 +1,201 @@
+.admissions__hero {
+  padding: var(--space-12) 0;
+  background: linear-gradient(125deg, var(--color-hero-from), var(--color-hero-to));
+  color: var(--color-text-inverse);
+}
+
+.admissions__hero h1 {
+  margin: var(--space-3) 0 var(--space-2);
+  font-size: clamp(1.75rem, 3.5vw, 2.75rem);
+}
+
+.admissions__hero p {
+  max-width: 640px;
+  margin: 0;
+  color: rgba(255, 255, 255, 0.86);
+}
+
+.admissions__eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-1) var(--space-3);
+  border-radius: var(--radius-full);
+  background: rgba(255, 255, 255, 0.16);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-medium);
+}
+
+.admissions__hero .admissions__cta {
+  margin-top: var(--space-6);
+  background: #fff;
+  color: var(--color-primary-hover);
+}
+
+.admissions__hero .admissions__cta:hover {
+  background: var(--color-primary-softer);
+}
+
+.admissions__body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-10);
+  padding-top: var(--space-10);
+  padding-bottom: var(--space-12);
+}
+
+.admissions__h2 {
+  margin: 0 0 var(--space-4);
+  font-size: var(--text-xl);
+}
+
+.admissions__steps {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: var(--space-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.admissions__step {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-5);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+}
+
+.admissions__step-num {
+  position: absolute;
+  top: var(--space-4);
+  right: var(--space-4);
+  color: var(--color-border-strong);
+  font-size: var(--text-2xl);
+  font-weight: var(--weight-bold);
+}
+
+.admissions__step-icon {
+  color: var(--color-primary);
+}
+
+.admissions__step p {
+  margin: 0;
+  color: var(--color-text-secondary);
+  font-size: var(--text-sm);
+}
+
+.admissions__grid {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+  gap: var(--space-6);
+  align-items: start;
+}
+
+.admissions__docs ul {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  margin: 0 0 var(--space-4);
+  padding: 0;
+  list-style: none;
+}
+
+.admissions__docs li {
+  display: flex;
+  gap: var(--space-2);
+  align-items: flex-start;
+}
+
+.admissions__docs li svg {
+  flex-shrink: 0;
+  margin-top: 2px;
+  color: var(--color-success);
+}
+
+.admissions__phone {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin-top: var(--space-3);
+  font-weight: var(--weight-semibold);
+}
+
+.admissions__faculties {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  border-top: 1px solid var(--color-border);
+}
+
+.admissions__faculties h3 {
+  margin: 0 0 var(--space-1);
+  font-size: var(--text-md);
+}
+
+.admissions__faculties a {
+  color: var(--color-text);
+  text-decoration: none;
+}
+
+.admissions__faculties a:hover {
+  color: var(--color-primary-hover);
+}
+
+.admissions__code {
+  display: inline-block;
+  min-width: 48px;
+  margin-right: var(--space-2);
+  padding: 1px var(--space-2);
+  border-radius: var(--radius-sm);
+  background: var(--color-primary-soft);
+  color: var(--color-primary-hover);
+  font-size: var(--text-xs);
+  font-weight: var(--weight-bold);
+  text-align: center;
+}
+
+.admissions__form-card {
+  scroll-margin-top: 96px;
+}
+
+.admissions__hp {
+  position: absolute;
+  left: -9999px;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+}
+
+.admissions__privacy {
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: var(--text-xs);
+}
+
+.admissions__sent {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-8) var(--space-4);
+  text-align: center;
+}
+
+.admissions__sent svg {
+  color: var(--color-success);
+}
+
+.admissions__sent p {
+  margin: 0;
+  color: var(--color-text-secondary);
+}
+
+@media (max-width: 900px) {
+  .admissions__grid {
+    grid-template-columns: 1fr;
+  }
+}

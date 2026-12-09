@@ -1,0 +1,39 @@
+.analytics__chart {
+  padding-top: var(--space-3);
+}
+
+.analytics__good {
+  color: var(--color-success);
+  font-weight: var(--weight-semibold);
+}
+
+.analytics__mid {
+  color: var(--color-warning);
+  font-weight: var(--weight-semibold);
+}
+
+.analytics__bad {
+  color: var(--color-danger);
+  font-weight: var(--weight-semibold);
+}
+
+.analytics__risk-header {
+  flex-wrap: wrap;
+  align-items: flex-start;
+}
+
+.analytics__thresholds {
+  margin-top: 2px;
+  font-size: var(--text-xs);
+}
+
+.analytics__reasons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.analytics__failed {
+  margin-top: 4px;
+  font-size: var(--text-xs);
+}

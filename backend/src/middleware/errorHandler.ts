@@ -2,7 +2,9 @@ import type { NextFunction, Request, Response } from 'express';
 import { Prisma } from '@prisma/client';
 import { ZodError } from 'zod';
 import { resolveLang, t, type MessageKey } from '../i18n';
+import { errorLogService } from '../services/errorLog.service';
 import { AppError } from '../utils/AppError';
+import { background } from '../utils/background';
 
 function send(req: Request, res: Response, status: number, code: MessageKey, details?: unknown) {
   const lang = resolveLang(req.headers['x-lang'] ?? req.headers['accept-language']);
@@ -48,5 +50,17 @@ export function errorHandler(err: unknown, req: Request, res: Response, _next: N
   }
 
   console.error('[error]', err);
+  // Күтүлбөгөн катаны журналга жазабыз (админ «Каталар» бөлүмүнөн көрөт).
+  const e = err instanceof Error ? err : new Error(String(err));
+  background(
+    errorLogService.record({
+      source: 'server',
+      message: e.message,
+      stack: e.stack,
+      path: `${req.method} ${req.originalUrl.split('?')[0]}`,
+      userId: req.user?.id ?? null,
+      userAgent: req.headers['user-agent'] ?? null,
+    }),
+  );
   send(req, res, 500, 'INTERNAL_ERROR');
 }

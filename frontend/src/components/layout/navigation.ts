@@ -1,4 +1,5 @@
 import {
+  BarChart3,
   BookOpen,
   CalendarDays,
   ClipboardCheck,
@@ -40,6 +41,7 @@ export const NAVIGATION: NavSection[] = [
       { to: '/grades', labelKey: 'nav.grades', icon: GraduationCap, permissions: ['grades:read_own', 'grades:read_all'] },
       { to: '/courses', labelKey: 'nav.courses', icon: BookOpen, permissions: ['courses:read'] },
       { to: '/attendance', labelKey: 'nav.attendance', icon: ClipboardCheck, permissions: ['attendance:read_own', 'attendance:read_all'] },
+      { to: '/analytics', labelKey: 'nav.analytics', icon: BarChart3, permissions: ['analytics:view'] },
     ],
   },
   {
@@ -47,7 +49,7 @@ export const NAVIGATION: NavSection[] = [
     items: [
       { to: '/library', labelKey: 'nav.library', icon: Library, permissions: ['library:read'] },
       { to: '/requests', labelKey: 'nav.requests', icon: FileCheck2, permissions: ['requests:create', 'requests:manage'] },
-      { to: '/admin', labelKey: 'nav.admin', icon: Settings2, permissions: ['users:read', 'groups:manage', 'faculties:manage'] },
+      { to: '/admin', labelKey: 'nav.admin', icon: Settings2, permissions: ['users:read', 'groups:manage', 'faculties:manage', 'applications:manage', 'system:manage'] },
     ],
   },
 ];

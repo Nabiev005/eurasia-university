@@ -1,6 +1,16 @@
 import axios, { AxiosError } from 'axios';
 import i18n from '../i18n';
 import type {
+  Analytics,
+  AppNotification,
+  Application,
+  ApplicationStatus,
+  AuditEntry,
+  BulkResult,
+  BulkRow,
+  ErrorEntry,
+  LoginResponse,
+  PublicFacultyDetail,
   AttendanceRow,
   AttendanceStatus,
   Book,
@@ -46,7 +56,7 @@ api.interceptors.request.use((config) => {
 api.interceptors.response.use(
   (res) => res,
   (error: AxiosError) => {
-    const isLogin = /\/auth\/(login|google|change-password)/.test(error.config?.url ?? '');
+    const isLogin = /\/auth\/(login|google|2fa|change-password)/.test(error.config?.url ?? '');
     if (error.response?.status === 401 && !isLogin) {
       localStorage.removeItem(TOKEN_KEY);
       window.dispatchEvent(new Event(UNAUTHORIZED_EVENT));
@@ -73,11 +83,16 @@ type Params = Record<string, string | number | undefined>;
 /* ---------------- Auth ---------------- */
 export const authApi = {
   /** Google Identity Services берген ID-токен (credential) менен кирүү */
-  login: (login: string, password: string) =>
-    data(api.post<{ token: string; user: CurrentUser }>('/auth/login', { login, password })),
+  login: (login: string, password: string) => data(api.post<LoginResponse>('/auth/login', { login, password })),
+  /** 2FA: сырсөздөн кийин колдонмодогу 6 сандуу код */
+  verifyMfa: (mfaToken: string, code: string) =>
+    data(api.post<{ token: string; user: CurrentUser }>('/auth/2fa', { mfaToken, code })),
+  setupTotp: () => data(api.post<{ secret: string; otpauthUrl: string }>('/auth/2fa/setup')),
+  enableTotp: (code: string) => api.post('/auth/2fa/enable', { code }),
+  disableTotp: (code: string) => api.post('/auth/2fa/disable', { code }),
   changePassword: (currentPassword: string, newPassword: string) =>
     api.post('/auth/change-password', { currentPassword, newPassword }),
-  google: (credential: string) => data(api.post<{ token: string; user: CurrentUser }>('/auth/google', { credential })),
+  google: (credential: string) => data(api.post<LoginResponse>('/auth/google', { credential })),
   me: () => data(api.get<CurrentUser>('/auth/me')),
 };
 
@@ -107,6 +122,37 @@ export const usersApi = {
   create: (body: UserPayload) => data(api.post<User>('/users', body)),
   update: (id: string, body: Partial<UserPayload>) => data(api.patch<User>(`/users/${id}`, body)),
   remove: (id: string) => api.delete(`/users/${id}`),
+  bulk: (body: { role: 'STUDENT' | 'TEACHER'; groupId?: string; facultyId?: string; dryRun?: boolean; rows: BulkRow[] }) =>
+    data(api.post<BulkResult>('/users/bulk', body, { timeout: 180_000 })),
+  resetPassword: (id: string) => data(api.post<{ login: string; password: string }>(`/users/${id}/reset-password`)),
+  resetTotp: (id: string) => api.post(`/users/${id}/reset-2fa`),
+};
+
+/* ---------------- Notifications (🔔) ---------------- */
+export const notificationsApi = {
+  list: () => data(api.get<{ items: AppNotification[]; unread: number }>('/notifications')),
+  read: (id: string) => api.post(`/notifications/${id}/read`),
+  readAll: () => api.post('/notifications/read-all'),
+};
+
+/* ---------------- Абитуриенттер, аналитика, система ---------------- */
+export const applicationsApi = {
+  list: (params?: Params) =>
+    data(api.get<Paginated<Application> & { counts: Partial<Record<ApplicationStatus, number>> }>('/applications', { params })),
+  update: (id: string, body: { status?: ApplicationStatus; note?: string | null }) =>
+    data(api.patch<Application>(`/applications/${id}`, body)),
+  remove: (id: string) => api.delete(`/applications/${id}`),
+};
+
+export const analyticsApi = {
+  get: () => data(api.get<Analytics>('/analytics')),
+};
+
+export const systemApi = {
+  audit: (params?: Params) => data(api.get<Paginated<AuditEntry>>('/system/audit', { params })),
+  errors: (params?: Params) => data(api.get<Paginated<ErrorEntry>>('/system/errors', { params })),
+  clearErrors: () => api.delete('/system/errors'),
+  cleanup: () => data(api.post<{ uploads: number; notifications: number }>('/system/cleanup')),
 };
 
 /* ---------------- Faculties & groups ---------------- */
@@ -214,6 +260,10 @@ export const publicApi = {
   home: () => data(api.get<PublicHome>('/public/home')),
   news: (params?: Params) => data(api.get<Paginated<PublicNewsCard>>('/public/news', { params })),
   article: (id: string) => data(api.get<PublicNewsArticle>(`/public/news/${id}`)),
+  faculties: () => data(api.get<Array<{ id: string; name: string; code: string }>>('/public/faculties')),
+  faculty: (id: string) => data(api.get<PublicFacultyDetail>(`/public/faculties/${id}`)),
+  apply: (body: { fullName: string; phone: string; email?: string; facultyId?: string; program?: string; message?: string; website?: string }) =>
+    api.post('/public/applications', body),
 };
 
 /* ---------------- Requests (справкалар) ---------------- */

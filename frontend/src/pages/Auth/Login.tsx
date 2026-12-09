@@ -1,18 +1,18 @@
-import { ArrowLeft, BookOpenCheck, Eye, EyeOff, LineChart, Loader2, LogIn, QrCode } from 'lucide-react';
+import { ArrowLeft, BookOpenCheck, Eye, EyeOff, LineChart, Loader2, LogIn, QrCode, ShieldCheck } from 'lucide-react';
 import { useCallback, useState, type FormEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { GoogleSignIn } from '../../components/auth/GoogleSignIn';
 import { Logo } from '../../components/ui/Logo';
 import { useApi } from '../../hooks/useApi';
-import { useAuth } from '../../hooks/useAuth';
+import { useAuth, type LoginOutcome } from '../../hooks/useAuth';
 import { LANGUAGES } from '../../i18n';
 import { getErrorMessage, publicApi } from '../../services/api';
 import './Login.css';
 
 export default function LoginPage() {
   const { t, i18n } = useTranslation();
-  const { login, loginWithGoogle } = useAuth();
+  const { login, loginWithGoogle, verifyMfa } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
   const config = useApi(() => publicApi.config(), []);
@@ -21,14 +21,22 @@ export default function LoginPage() {
   const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
+  /** 2FA күйүк болсо: сырсөздөн кийин колдонмодогу код суралат */
+  const [mfaToken, setMfaToken] = useState<string | null>(null);
+  const [code, setCode] = useState('');
 
-  /** Кирүүнүн эки жолу тең ушул жерден өтөт. */
+  /** Кирүүнүн бардык жолу ушул жерден өтөт. */
   const run = useCallback(
-    async (action: () => Promise<unknown>) => {
+    async (action: () => Promise<LoginOutcome | unknown>) => {
       setError(null);
       setSubmitting(true);
       try {
-        await action();
+        const outcome = await action();
+        if (outcome && typeof outcome === 'object' && 'mfaToken' in outcome) {
+          setMfaToken((outcome as { mfaToken: string }).mfaToken);
+          setCode('');
+          return;
+        }
         const from = (location.state as { from?: string } | null)?.from;
         navigate(from && from !== '/login' ? from : '/dashboard', { replace: true });
       } catch (err) {
@@ -43,6 +51,19 @@ export default function LoginPage() {
   const onSubmit = (e: FormEvent) => {
     e.preventDefault();
     void run(() => login(username.trim(), password));
+  };
+  const onMfaSubmit = (e: FormEvent) => {
+    e.preventDefault();
+    if (!mfaToken) return;
+    void run(async () => {
+      try {
+        return await verifyMfa(mfaToken, code);
+      } catch (err) {
+        // Убакыт бүтсө — кайра логин-сырсөзгө кайтабыз
+        if ((err as { response?: { data?: { error?: { code?: string } } } }).response?.data?.error?.code === 'MFA_EXPIRED') setMfaToken(null);
+        throw err;
+      }
+    });
   };
   const onCredential = useCallback((credential: string) => void run(() => loginWithGoogle(credential)), [run, loginWithGoogle]);
   const onLoadError = useCallback(() => setError(t('auth.googleLoadFailed')), [t]);
@@ -98,6 +119,51 @@ export default function LoginPage() {
             <strong>{t('common.appName')}</strong>
           </div>
 
+          {mfaToken ? (
+            <>
+              <div className="login__mfa-icon">
+                <ShieldCheck size={28} />
+              </div>
+              <h2 className="login__title">{t('auth.mfaTitle')}</h2>
+              <p className="login__subtitle">{t('auth.mfaSubtitle')}</p>
+              <form className="form" onSubmit={onMfaSubmit} noValidate>
+                <label className="field">
+                  <span className="field__label">{t('auth.mfaCode')}</span>
+                  <input
+                    className="input login__code"
+                    inputMode="numeric"
+                    autoComplete="one-time-code"
+                    autoFocus
+                    maxLength={7}
+                    value={code}
+                    onChange={(e) => setCode(e.target.value.replace(/[^\d ]/g, ''))}
+                    placeholder="123 456"
+                  />
+                </label>
+                {error && (
+                  <p className="login__error" role="alert">
+                    {error}
+                  </p>
+                )}
+                <button type="submit" className="btn btn--primary btn--block login__submit" disabled={submitting || code.replace(/\s/g, '').length !== 6}>
+                  {submitting ? <Loader2 size={18} className="login__spinner" /> : <ShieldCheck size={18} />}
+                  {submitting ? t('auth.loggingIn') : t('auth.mfaVerify')}
+                </button>
+                <button
+                  type="button"
+                  className="btn btn--ghost btn--block"
+                  onClick={() => {
+                    setMfaToken(null);
+                    setError(null);
+                  }}
+                >
+                  <ArrowLeft size={16} /> {t('auth.mfaBack')}
+                </button>
+              </form>
+              <p className="login__help">{t('auth.mfaHelp')}</p>
+            </>
+          ) : (
+          <>
           <h2 className="login__title">{t('auth.title')}</h2>
           <p className="login__subtitle">{t('auth.subtitle')}</p>
 
@@ -160,6 +226,8 @@ export default function LoginPage() {
           )}
 
           <p className="login__help">{t('auth.help')}</p>
+          </>
+          )}
         </div>
       </section>
     </div>

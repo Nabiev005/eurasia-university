@@ -109,3 +109,161 @@
     width: 100%;
   }
 }
+
+/* ---------- Excel'ден импорт ---------- */
+.import {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.import__help {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-md);
+  background: var(--color-bg);
+  font-size: var(--text-sm);
+}
+
+.import__help p {
+  margin: 0;
+}
+
+.import__help code {
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  color: var(--color-primary-hover);
+}
+
+.import__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.import__paste {
+  min-height: 140px;
+  font-size: var(--text-xs);
+  white-space: pre;
+}
+
+.import__table {
+  max-height: 320px;
+  overflow: auto;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+}
+
+.import__row--error td {
+  background: var(--color-danger-soft);
+}
+
+.import__err {
+  color: var(--color-danger);
+  font-size: var(--text-xs);
+}
+
+.import__ok {
+  color: var(--color-success);
+}
+
+.import__notice {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-2);
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-md);
+  font-size: var(--text-sm);
+}
+
+.import__notice svg {
+  flex-shrink: 0;
+  margin-top: 1px;
+}
+
+.import__notice--success {
+  background: var(--color-success-soft);
+  color: var(--color-success);
+}
+
+.import__notice--error {
+  background: var(--color-danger-soft);
+  color: var(--color-danger);
+}
+
+.import__notice--warning {
+  background: var(--color-warning-soft);
+  color: #92400e;
+}
+
+.admin-secret {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-4);
+  border-radius: var(--radius-md);
+  background: var(--color-bg);
+  font-size: var(--text-sm);
+}
+
+.admin-secret .mono {
+  font-size: var(--text-lg);
+  font-weight: var(--weight-semibold);
+}
+
+.admin-contact {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  color: inherit;
+  white-space: nowrap;
+}
+
+.admin-message {
+  max-width: 280px;
+  white-space: pre-wrap;
+  font-size: var(--text-sm);
+}
+
+.admin-status {
+  min-width: 150px;
+  font-weight: var(--weight-medium);
+}
+
+.admin-status--primary {
+  color: var(--color-primary-hover);
+}
+
+.admin-status--warning {
+  color: var(--color-warning);
+}
+
+.admin-status--success {
+  color: var(--color-success);
+}
+
+.admin-error-row {
+  cursor: pointer;
+}
+
+.admin-stack {
+  max-width: 640px;
+  max-height: 240px;
+  margin: var(--space-2) 0;
+  padding: var(--space-3);
+  overflow: auto;
+  border-radius: var(--radius-sm);
+  background: var(--color-bg);
+  font-size: 11px;
+  white-space: pre-wrap;
+}
+
+.admin-applicant {
+  min-width: 170px;
+}
+
+.admin-note {
+  min-width: 180px;
+}

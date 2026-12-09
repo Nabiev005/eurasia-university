@@ -228,15 +228,16 @@ export default function LandingPage() {
           ) : (
             <div className="landing-faculties reveal-group">
               {data?.faculties.map((f) => (
-                <article key={f.id} className="landing-faculty">
+                <Link key={f.id} to={`/faculties/${f.id}`} className="landing-faculty">
                   <span className="landing-faculty__code">{f.code}</span>
                   <h3>{f.name}</h3>
                   {f.description && <p>{f.description}</p>}
                   <div className="landing-faculty__counts">
                     <span>{t('landing.groups', { count: f._count.groups })}</span>
                     <span>{t('landing.courses', { count: f._count.courses })}</span>
+                    <ArrowRight size={15} className="landing-faculty__arrow" />
                   </div>
-                </article>
+                </Link>
               ))}
             </div>
           )}

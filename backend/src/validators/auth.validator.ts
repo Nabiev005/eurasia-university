@@ -13,3 +13,12 @@ export const changePasswordSchema = z.object({
   currentPassword: z.string().min(1).max(128),
   newPassword: z.string().min(8).max(128),
 });
+
+const totpCodeField = z.string().trim().regex(/^\d{3}\s?\d{3}$/, '6 digits');
+
+export const mfaVerifySchema = z.object({
+  mfaToken: z.string().min(20).max(2048),
+  code: totpCodeField,
+});
+
+export const totpCodeSchema = z.object({ code: totpCodeField });

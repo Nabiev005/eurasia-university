@@ -13,6 +13,12 @@ export const newsSchema = z.object({
   content: z.string().trim().min(3).max(20000),
   category: z.enum(['general', 'academic', 'events', 'sport', 'science']).default('general'),
   imageUrl: imageRef,
+  /** Галерея: кошумча сүрөттөр */
+  images: z.array(imageRef.pipe(z.string())).max(12).default([]),
+  /** Эң өйдөгө бекитүү */
+  pinned: z.boolean().default(false),
+  /** Пландалган жарыялоо (бош — дароо) */
+  publishAt: z.preprocess((v) => (v === '' ? null : v), z.coerce.date().nullish()),
   /** Иш-чаралар үчүн гана: качан жана кайда өтөт. */
   eventDate: z.preprocess((v) => (v === '' ? null : v), z.coerce.date().nullish()),
   location: nullableString,

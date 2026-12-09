@@ -30,7 +30,10 @@ export type Permission =
   | 'news:manage'
   | 'requests:create'
   | 'requests:read_own'
-  | 'requests:manage';
+  | 'requests:manage'
+  | 'applications:manage'
+  | 'analytics:view'
+  | 'system:manage';
 
 export interface Ref {
   id: string;
@@ -70,6 +73,8 @@ export interface User {
 
 export interface CurrentUser extends User {
   permissions: Permission[];
+  /** Эки баскычтуу текшерүү (2FA) күйүкпү */
+  totpEnabled: boolean;
 }
 
 export interface Paginated<T> {
@@ -220,15 +225,24 @@ export interface News {
   eventDate: string | null;
   location: string | null;
   published: boolean;
+  /** Галерея */
+  images: string[];
+  /** Тизменин эң өйдөсүнө бекитилген */
+  pinned: boolean;
+  /** Пландалган жарыялоо убактысы */
+  publishAt: string | null;
   createdAt: string;
   author: PersonRef | null;
 }
 
 /* ---------- Ачык башкы бет (лендинг) ---------- */
-export type PublicNewsCard = Pick<News, 'id' | 'title' | 'summary' | 'category' | 'imageUrl' | 'eventDate' | 'location' | 'createdAt'>;
+export type PublicNewsCard = Pick<News, 'id' | 'title' | 'summary' | 'category' | 'imageUrl' | 'eventDate' | 'location' | 'createdAt'> & {
+  pinned?: boolean;
+};
 
 export interface PublicNewsArticle extends PublicNewsCard {
   content: string;
+  images: string[];
   author: { firstName: string; lastName: string } | null;
 }
 
@@ -283,4 +297,130 @@ export interface DashboardData {
   pieChart: { titleKey: string; data: Array<{ name: string; value: number }> };
   today: ScheduleEntry[];
   news: Array<Pick<News, 'id' | 'title' | 'summary' | 'category' | 'createdAt' | 'imageUrl'>>;
+}
+
+/* ---------- Билдирүүлөр ---------- */
+export type NotificationType = 'GRADE' | 'REQUEST_APPROVED' | 'REQUEST_REJECTED' | 'REQUEST_NEW' | 'NEWS' | 'APPLICATION' | 'SYSTEM';
+
+export interface AppNotification {
+  id: string;
+  type: NotificationType;
+  title: string;
+  body: string | null;
+  link: string | null;
+  readAt: string | null;
+  createdAt: string;
+}
+
+/* ---------- Кирүү (2FA) ---------- */
+export type LoginResponse = { token: string; user: CurrentUser } | { mfaRequired: true; mfaToken: string };
+
+/* ---------- Көптөп кошуу ---------- */
+export interface BulkRow {
+  lastName: string;
+  firstName: string;
+  middleName?: string | null;
+  studentId?: string | null;
+  group?: string | null;
+  email?: string | null;
+  phone?: string | null;
+  login?: string | null;
+}
+
+export interface BulkCreated {
+  id: string;
+  lastName: string;
+  firstName: string;
+  middleName: string | null;
+  studentId: string | null;
+  group: string | null;
+  login: string;
+  password: string;
+}
+
+export interface BulkResult {
+  created: BulkCreated[];
+  errors: Array<{ row: number; code: string; value?: string }>;
+  valid: number;
+}
+
+/* ---------- Абитуриенттер ---------- */
+export type ApplicationStatus = 'NEW' | 'CONTACTED' | 'ACCEPTED' | 'REJECTED';
+
+export interface Application {
+  id: string;
+  fullName: string;
+  phone: string;
+  email: string | null;
+  facultyId: string | null;
+  faculty: Ref | null;
+  program: string | null;
+  message: string | null;
+  status: ApplicationStatus;
+  note: string | null;
+  createdAt: string;
+}
+
+export interface PublicFacultyDetail {
+  id: string;
+  name: string;
+  code: string;
+  description: string | null;
+  deanName: string | null;
+  students: number;
+  groups: Array<{ id: string; name: string; year: number }>;
+  courses: Array<{ id: string; name: string; code: string; credits: number; semester: number }>;
+}
+
+/* ---------- Аналитика ---------- */
+export type RiskReason = 'LOW_GPA' | 'LOW_ATTENDANCE' | 'FAILED_COURSES';
+
+export interface Analytics {
+  totals: { students: number; groups: number; avgGpa: number | null; attendance: number | null; atRisk: number };
+  thresholds: { gpa: number; attendance: number; minAttendanceRecords: number };
+  groups: Array<{
+    id: string;
+    name: string;
+    year: number;
+    faculty: { id: string; code: string; name: string };
+    students: number;
+    avgGpa: number | null;
+    attendance: number | null;
+    atRisk: number;
+  }>;
+  atRisk: Array<{
+    id: string;
+    fullName: string;
+    studentId: string | null;
+    group: string;
+    gpa: number;
+    attendance: number | null;
+    failed: string[];
+    reasons: RiskReason[];
+  }>;
+}
+
+/* ---------- Система ---------- */
+export interface AuditEntry {
+  id: string;
+  action: string;
+  entity: string;
+  entityId: string | null;
+  method: string;
+  path: string;
+  status: number;
+  ip: string | null;
+  createdAt: string;
+  actor: { id: string; firstName: string; lastName: string; role: Role } | null;
+}
+
+export interface ErrorEntry {
+  id: string;
+  source: 'server' | 'client';
+  message: string;
+  stack: string | null;
+  path: string | null;
+  userId: string | null;
+  userAgent: string | null;
+  createdAt: string;
 }

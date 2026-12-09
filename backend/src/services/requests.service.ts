@@ -2,6 +2,7 @@ import type { CertificateRequest, Prisma, RequestStatus } from '@prisma/client';
 import { prisma } from '../lib/prisma';
 import type { AuthUser } from '../middleware/auth';
 import { AppError } from '../utils/AppError';
+import { notificationsService } from './notifications.service';
 import { buildVerifyUrl, createVerificationCode, parseVerificationCode } from '../utils/qrVerify';
 import type { RequestCreateInput, RequestReviewInput } from '../validators/requests.validator';
 
@@ -24,8 +25,17 @@ const withVerifyUrl = <T extends CertificateRequest>(r: T) => ({
 });
 
 export const requestsService = {
-  create: (user: AuthUser, data: RequestCreateInput) =>
-    prisma.certificateRequest.create({ data: { ...data, userId: user.id } }).then(withVerifyUrl),
+  async create(user: AuthUser, data: RequestCreateInput) {
+    const created = await prisma.certificateRequest.create({ data: { ...data, userId: user.id }, include: studentInclude });
+    await notificationsService.notifyRoles(['ADMIN', 'DEAN'], {
+      type: 'REQUEST_NEW',
+      title: data.type,
+      body: `${created.user.lastName} ${created.user.firstName}`,
+      link: '/requests',
+    });
+    const { user: _u, ...rest } = created;
+    return withVerifyUrl(rest);
+  },
 
   async my(user: AuthUser) {
     const items = await prisma.certificateRequest.findMany({
@@ -56,6 +66,12 @@ export const requestsService = {
         issuedAt: approved ? new Date() : null,
       },
       include: studentInclude,
+    });
+    await notificationsService.notify([updated.userId], {
+      type: approved ? 'REQUEST_APPROVED' : 'REQUEST_REJECTED',
+      title: updated.type,
+      body: comment ?? null,
+      link: '/requests',
     });
     return withVerifyUrl(updated);
   },

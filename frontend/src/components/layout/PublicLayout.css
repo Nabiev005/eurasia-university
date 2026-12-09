@@ -278,3 +278,8 @@
     display: none;
   }
 }
+
+.public-nav__link--accent {
+  color: var(--color-primary-hover);
+  font-weight: var(--weight-semibold);
+}

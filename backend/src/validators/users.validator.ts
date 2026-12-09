@@ -43,3 +43,28 @@ export const userUpdateSchema = z.object(userBase).partial();
 export type UserListQuery = z.infer<typeof userListQuery>;
 export type UserCreateInput = z.infer<typeof userCreateSchema>;
 export type UserUpdateInput = z.infer<typeof userUpdateSchema>;
+
+/** Excel/CSV'ден көптөп кошуу: бир саптын маалыматы. */
+const bulkRow = z.object({
+  lastName: z.string().trim().min(1).max(80),
+  firstName: z.string().trim().min(1).max(80),
+  middleName: nullableString,
+  studentId: z.preprocess((v) => (typeof v === 'string' ? v.trim().toUpperCase() : v), nullableString),
+  group: nullableString,
+  email: z.preprocess((v) => (typeof v === 'string' ? v.trim().toLowerCase() || null : v), z.string().email().nullish()),
+  phone: nullableString,
+  login: loginField,
+});
+
+export const userBulkSchema = z.object({
+  role: z.enum(['STUDENT', 'TEACHER']).default('STUDENT'),
+  /** Студенттер үчүн: сапта группа жок болсо ушул группа колдонулат */
+  groupId: nullableString,
+  /** Окутуучулар үчүн факультет */
+  facultyId: nullableString,
+  /** true — эч нерсе сакталбайт, каталар гана текшерилет */
+  dryRun: z.boolean().default(false),
+  rows: z.array(bulkRow).min(1).max(200),
+});
+
+export type UserBulkInput = z.infer<typeof userBulkSchema>;

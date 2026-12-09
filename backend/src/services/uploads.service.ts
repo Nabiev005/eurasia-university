@@ -2,6 +2,7 @@ import { prisma } from '../lib/prisma';
 import { AppError } from '../utils/AppError';
 
 export const MAX_UPLOAD_BYTES = 3 * 1024 * 1024;
+let lastSweep = 0;
 const URL_PREFIX = '/api/uploads/';
 
 /** Файлдын чыныгы түрүн биринчи байттары боюнча аныктайт (Content-Type'ка ишенбейбиз). */
@@ -34,6 +35,31 @@ export const uploadsService = {
     const file = await prisma.upload.findUnique({ where: { id }, select: { mime: true, data: true } });
     if (!file) throw new AppError(404, 'NOT_FOUND');
     return file;
+  },
+
+  /** Галереядан алынып салынган сүрөттөрдү тазалайт. */
+  async removeMissing(before: string[], after: string[]) {
+    const keep = new Set(after);
+    const ids = before.filter((u) => !keep.has(u)).map(uploadIdFromUrl).filter((v): v is string => !!v);
+    if (ids.length) await prisma.upload.deleteMany({ where: { id: { in: ids } } });
+  },
+
+  /**
+   * Эч жерге байланбаган сүрөттөрдү тазалоо: форма толтурулбай жабылса жүктөлгөн
+   * файл базада калып калат. 1 күндөн эски жана эч бир жаңылыкка/китепке
+   * тиешеси жок файлдар өчүрүлөт. Саатына бир жолудан көп иштебейт.
+   */
+  async sweepOrphans(force = false) {
+    if (!force && Date.now() - lastSweep < 60 * 60 * 1000) return 0;
+    lastSweep = Date.now();
+    return prisma.$executeRaw`
+      DELETE FROM "Upload" u
+      WHERE u."createdAt" < now() - interval '1 day'
+        AND NOT EXISTS (
+          SELECT 1 FROM "News" n
+          WHERE n."imageUrl" = '/api/uploads/' || u.id OR ('/api/uploads/' || u.id) = ANY(n.images)
+        )
+        AND NOT EXISTS (SELECT 1 FROM "Book" b WHERE b."coverUrl" = '/api/uploads/' || u.id)`;
   },
 
   /** Сүрөт алмашканда же жазуу өчкөндө эски файлды тазалайт (тышкы шилтемелерге тийбейт). */

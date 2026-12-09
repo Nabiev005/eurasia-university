@@ -1,12 +1,18 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
+import axios from 'axios';
 import { authApi, TOKEN_KEY, UNAUTHORIZED_EVENT } from '../services/api';
-import type { CurrentUser } from '../services/types';
+import { clearPrivateCache } from '../utils/monitoring';
+import type { CurrentUser, LoginResponse } from '../services/types';
+
+/** Кирүүнүн жыйынтыгы: кирди же 2FA коду керек. */
+export type LoginOutcome = { user: CurrentUser } | { mfaToken: string };
 
 interface AuthContextValue {
   user: CurrentUser | null;
   loading: boolean;
-  login: (login: string, password: string) => Promise<CurrentUser>;
-  loginWithGoogle: (credential: string) => Promise<CurrentUser>;
+  login: (login: string, password: string) => Promise<LoginOutcome>;
+  loginWithGoogle: (credential: string) => Promise<LoginOutcome>;
+  verifyMfa: (mfaToken: string, code: string) => Promise<CurrentUser>;
   logout: () => void;
   refresh: () => Promise<void>;
 }
@@ -25,8 +31,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
     try {
       setUser(await authApi.me());
-    } catch {
-      localStorage.removeItem(TOKEN_KEY);
+    } catch (err) {
+      // Интернет жок болсо токенди өчүрбөйбүз — байланыш калыбына келгенде кайра кирет.
+      if (!axios.isAxiosError(err) || err.response) localStorage.removeItem(TOKEN_KEY);
       setUser(null);
     } finally {
       setLoading(false);
@@ -40,15 +47,22 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     return () => window.removeEventListener(UNAUTHORIZED_EVENT, onUnauthorized);
   }, [refresh]);
 
-  const login = useCallback(async (username: string, password: string) => {
-    const { token, user } = await authApi.login(username, password);
-    localStorage.setItem(TOKEN_KEY, token);
-    setUser(user);
-    return user;
+  const accept = useCallback((res: LoginResponse): LoginOutcome => {
+    if ('mfaRequired' in res) return { mfaToken: res.mfaToken };
+    localStorage.setItem(TOKEN_KEY, res.token);
+    setUser(res.user);
+    return { user: res.user };
   }, []);
 
-  const loginWithGoogle = useCallback(async (credential: string) => {
-    const { token, user } = await authApi.google(credential);
+  const login = useCallback(
+    async (username: string, password: string) => accept(await authApi.login(username, password)),
+    [accept],
+  );
+
+  const loginWithGoogle = useCallback(async (credential: string) => accept(await authApi.google(credential)), [accept]);
+
+  const verifyMfa = useCallback(async (mfaToken: string, code: string) => {
+    const { token, user } = await authApi.verifyMfa(mfaToken, code);
     localStorage.setItem(TOKEN_KEY, token);
     setUser(user);
     return user;
@@ -56,12 +70,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const logout = useCallback(() => {
     localStorage.removeItem(TOKEN_KEY);
+    clearPrivateCache();
     setUser(null);
   }, []);
 
   const value = useMemo(
-    () => ({ user, loading, login, loginWithGoogle, logout, refresh }),
-    [user, loading, login, loginWithGoogle, logout, refresh],
+    () => ({ user, loading, login, loginWithGoogle, verifyMfa, logout, refresh }),
+    [user, loading, login, loginWithGoogle, verifyMfa, logout, refresh],
   );
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }

@@ -1,4 +1,4 @@
-import { KeyRound, LogOut, Menu, X } from 'lucide-react';
+import { KeyRound, LogOut, Menu, ShieldCheck, X } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, NavLink, Outlet, useLocation } from 'react-router-dom';
@@ -8,6 +8,8 @@ import { LANGUAGES } from '../../i18n';
 import { NAVIGATION } from './navigation';
 import './AppLayout.css';
 import { ChangePasswordModal } from '../auth/ChangePasswordModal';
+import { SecurityModal } from '../auth/SecurityModal';
+import { NotificationBell } from '../notifications/NotificationBell';
 import { Avatar } from '../ui/Avatar';
 import { Logo } from '../ui/Logo';
 
@@ -18,6 +20,7 @@ export function AppLayout() {
   const location = useLocation();
   const [menuOpen, setMenuOpen] = useState(false);
   const [passwordOpen, setPasswordOpen] = useState(false);
+  const [securityOpen, setSecurityOpen] = useState(false);
 
   useEffect(() => {
     setMenuOpen(false);
@@ -86,12 +89,22 @@ export function AppLayout() {
                 <KeyRound size={18} />
               </button>
             )}
+            <button
+              type="button"
+              className={`btn btn--ghost btn--icon ${user.totpEnabled ? 'sidebar__shield--on' : ''}`}
+              onClick={() => setSecurityOpen(true)}
+              title={t('security.title')}
+              aria-label={t('security.title')}
+            >
+              <ShieldCheck size={18} />
+            </button>
             <button type="button" className="btn btn--ghost btn--icon" onClick={logout} title={t('common.logout')} aria-label={t('common.logout')}>
               <LogOut size={18} />
             </button>
           </div>
         </div>
         <ChangePasswordModal open={passwordOpen} onClose={() => setPasswordOpen(false)} />
+        <SecurityModal open={securityOpen} onClose={() => setSecurityOpen(false)} />
       </aside>
 
       <div className="sidebar-backdrop" onClick={() => setMenuOpen(false)} aria-hidden />
@@ -105,6 +118,7 @@ export function AppLayout() {
             {user.group ? `${user.group.name} · ${user.group.faculty.name}` : user.faculty?.name ?? t('common.universityName')}
           </div>
           <div className="topbar__actions">
+            <NotificationBell />
             <div className="lang-switch" role="group" aria-label={t('common.language')}>
               {LANGUAGES.map((l) => (
                 <button

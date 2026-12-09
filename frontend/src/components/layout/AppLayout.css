@@ -338,3 +338,7 @@
   display: flex;
   flex-shrink: 0;
 }
+
+.sidebar__shield--on {
+  color: var(--color-success);
+}

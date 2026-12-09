@@ -9,6 +9,10 @@ import './styles/tokens.css';
 import './styles/global.css';
 import './styles/components.css';
 import './styles/animations.css';
+import { initMonitoring, registerServiceWorker } from './utils/monitoring';
+
+initMonitoring();
+registerServiceWorker();
 
 ReactDOM.createRoot(document.getElementById('root')!).render(
   <React.StrictMode>

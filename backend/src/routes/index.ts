@@ -1,4 +1,5 @@
 import express, { Router } from 'express';
+import { adminController } from '../controllers/admin.controller';
 import { attendanceController } from '../controllers/attendance.controller';
 import { authController } from '../controllers/auth.controller';
 import { coursesController } from '../controllers/courses.controller';
@@ -8,14 +9,16 @@ import { gradesController } from '../controllers/grades.controller';
 import { groupsController } from '../controllers/groups.controller';
 import { libraryController } from '../controllers/library.controller';
 import { newsController } from '../controllers/news.controller';
+import { notificationsController } from '../controllers/notifications.controller';
 import { publicController } from '../controllers/public.controller';
 import { requestsController } from '../controllers/requests.controller';
 import { scheduleController } from '../controllers/schedule.controller';
 import { uploadsController } from '../controllers/uploads.controller';
 import { usersController } from '../controllers/users.controller';
+import { auditTrail } from '../middleware/audit';
 import { authenticate } from '../middleware/auth';
 import { MAX_UPLOAD_BYTES } from '../services/uploads.service';
-import { loginLimiter } from '../middleware/rateLimit';
+import { applyLimiter, clientErrorLimiter, loginLimiter } from '../middleware/rateLimit';
 import { requirePermission as can } from '../middleware/requireRole';
 
 /**
@@ -30,6 +33,7 @@ router.get('/health', (_req, res) => {
 });
 router.post('/auth/login', loginLimiter, authController.login);
 router.post('/auth/google', loginLimiter, authController.google);
+router.post('/auth/2fa', loginLimiter, authController.verifyMfa);
 router.get('/requests/verify/:code', requestsController.verify);
 
 // Башкы бет (лендинг): жарыяланган жаңылыктар, иш-чаралар, статистика
@@ -38,13 +42,26 @@ router.get('/uploads/:id', uploadsController.get);
 router.get('/public/home', publicController.home);
 router.get('/public/news', publicController.listNews);
 router.get('/public/news/:id', publicController.getNews);
+router.get('/public/faculties', publicController.faculties);
+router.get('/public/faculties/:id', publicController.faculty);
+router.post('/public/applications', applyLimiter, publicController.apply);
+router.post('/public/client-errors', clientErrorLimiter, publicController.clientError);
 
 /* ---------- Корголгон маршруттар ---------- */
 router.use(authenticate);
+router.use(auditTrail);
 
 // auth
 router.get('/auth/me', authController.me);
 router.post('/auth/change-password', authController.changePassword);
+router.post('/auth/2fa/setup', authController.setupTotp);
+router.post('/auth/2fa/enable', authController.enableTotp);
+router.post('/auth/2fa/disable', authController.disableTotp);
+
+// notifications (🔔)
+router.get('/notifications', notificationsController.list);
+router.post('/notifications/read-all', notificationsController.readAll);
+router.post('/notifications/:id/read', notificationsController.read);
 
 // dashboard
 router.get('/dashboard', can('dashboard:view'), dashboardController.get);
@@ -52,6 +69,9 @@ router.get('/dashboard', can('dashboard:view'), dashboardController.get);
 // users
 router.get('/users', can('users:read'), usersController.list);
 router.post('/users', can('users:manage'), usersController.create);
+router.post('/users/bulk', can('users:manage'), usersController.bulk);
+router.post('/users/:id/reset-password', can('users:manage'), usersController.resetPassword);
+router.post('/users/:id/reset-2fa', can('users:manage'), usersController.resetTotp);
 router.patch('/users/:id', can('users:manage'), usersController.update);
 router.delete('/users/:id', can('users:manage'), usersController.remove);
 
@@ -120,5 +140,19 @@ router.get('/requests/my', can('requests:read_own'), requestsController.my);
 router.post('/requests', can('requests:create'), requestsController.create);
 router.get('/requests', can('requests:manage'), requestsController.list);
 router.patch('/requests/:id', can('requests:manage'), requestsController.review);
+
+// абитуриенттердин арыздары
+router.get('/applications', can('applications:manage'), adminController.applications);
+router.patch('/applications/:id', can('applications:manage'), adminController.updateApplication);
+router.delete('/applications/:id', can('applications:manage'), adminController.removeApplication);
+
+// аналитика (деканат, админ)
+router.get('/analytics', can('analytics:view'), adminController.analytics);
+
+// система: журнал, каталар, тазалоо (админ гана)
+router.get('/system/audit', can('system:manage'), adminController.audit);
+router.get('/system/errors', can('system:manage'), adminController.errors);
+router.delete('/system/errors', can('system:manage'), adminController.clearErrors);
+router.post('/system/cleanup', can('system:manage'), adminController.cleanup);
 
 export default router;

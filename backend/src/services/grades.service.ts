@@ -4,6 +4,7 @@ import { AppError } from '../utils/AppError';
 import { calculateGpa, enrichGrade } from '../utils/gpaCalculator';
 import type { GradeUpsertInput, GradesListQuery } from '../validators/grades.validator';
 import { assertCanTeach } from './courses.service';
+import { notificationsService } from './notifications.service';
 
 export const gradesService = {
   /** Студенттин өз баалары: группасынын бардык предметтери + GPA. */
@@ -72,7 +73,18 @@ export const gradesService = {
       where: { studentId_courseId: { studentId, courseId } },
       create: { studentId, courseId, ...scores },
       update: scores,
+      include: { course: { select: { name: true } } },
     });
-    return enrichGrade(grade);
+    const result = enrichGrade(grade);
+    // Студентке билдирүү: ошол предмет боюнча окула элек мурунку билдирүү алмаштырылат.
+    await prisma.notification.deleteMany({ where: { userId: studentId, type: 'GRADE', title: grade.course.name, readAt: null } });
+    await notificationsService.notify([studentId], {
+      type: 'GRADE',
+      title: grade.course.name,
+      body: `${result.total} (${result.letter})`,
+      link: '/grades',
+    });
+    const { course: _course, ...rest } = result;
+    return rest;
   },
 };

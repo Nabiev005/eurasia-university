@@ -1,11 +1,14 @@
 import type { Request, Response } from 'express';
 import { currentUser } from '../middleware/auth';
 import { uploadsService } from '../services/uploads.service';
+import { background } from '../utils/background';
 import { idParam } from '../validators/common';
 
 export const uploadsController = {
   async create(req: Request, res: Response) {
     res.status(201).json(await uploadsService.create(req.body, currentUser(req).id));
+    // Колдонулбай калган эски сүрөттөрдү фондо тазалайт.
+    background(uploadsService.sweepOrphans());
   },
 
   async get(req: Request, res: Response) {

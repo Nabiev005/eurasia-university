@@ -58,6 +58,31 @@ Authorized JavaScript origins: `http://localhost:5173`, `https://www.emulms.onli
   `Upload` таблицасында (bytea) сакталат, `GET /api/uploads/:id` (immutable кэш). Алмашкан/өчкөн жаңылыктын
   же китептин сүрөтү автоматтык тазаланат. `imageRef` валидатору: https шилтеме же `/api/uploads/<id>`.
   PDF жүктөө жок (Vercel 4.5 МБ чеги) — китептер үчүн тышкы шилтеме.
+- **Жаңылыктар (кошумча)**: түзөтүү, галерея (`images[]`, `GalleryUpload`/`Gallery`), эң өйдөгө бекитүү (`pinned`),
+  пландалган жарыялоо (`publishAt` — `createdAt` ошол убакытка коюлат; көрүнүү шарты `visibleNews()`),
+  текстти форматтоо: `components/ui/RichText.tsx` (HTML жок, `**калың**`, `## аталыш`, `- тизме`, `[шилтеме](url)`) +
+  `TextFormatBar`. Кабинетте `/news?open=<id>` жаңылыкты дароо ачат.
+- **Билдирүүлөр 🔔** (`Notification`): жаңы баа (окулбаганы алмаштырылат), справканын абалы, жаңы справка (админ/декан),
+  жаңы жаңылык (баарына; пландалганы `createdAt` келгенде көрүнөт), абитуриенттин арызы. Фронтенд ар 60 сек сурайт.
+- **Excel'ден импорт**: `POST /users/bulk` (≤200 сап, `dryRun`; ката болсо эч ким кошулбайт), логин — билеттен же
+  транслит, сырсөз кокус; фронтенд 50дөн бөлүп жөнөтөт (Vercel `maxDuration` 60). Логин-сырсөз карточкаларын басып
+  чыгаруу: `utils/printCredentials.ts`. Админ сырсөздү жаңылай алат (`/users/:id/reset-password`).
+- **2FA (TOTP)**: `utils/totp.ts` (RFC 6238, өз ишке ашыруу). Кирүүдө `{ mfaRequired, mfaToken }` (5 мүн.) →
+  `POST /auth/2fa`. Ачкыч базада ачык сакталат (JWT_SECRET алмашса бузулбасын). Телефон жоголсо: админ
+  «Колдонуучулар»дан өчүрөт же `npm run reset-2fa -w backend -- --login <логин/почта>`.
+- **Абитуриенттер**: ачык `/admissions` барагы + форма (`POST /public/applications`, саатына 5, `website` — бот тузагы),
+  админде «Арыздар» өтмөгү. **Факультеттин ачык барагы** `/faculties/:id` (sitemap'те бар).
+- **Аналитика** `/analytics` (`analytics:view`: админ, декан — декан өз факультети менен): группалар боюнча GPA,
+  катышуу, тобокелдеги студенттер (GPA<2, катышуу<70% (≥5 жазуу), өтпөгөн предмет).
+- **Журнал** (`AuditLog`, `middleware/audit.ts`): бардык POST/PATCH/PUT/DELETE (денеси жазылбайт).
+  **Каталар** (`ErrorLog`): сервердин 500 каталары + браузердин каталары (`utils/monitoring.ts` →
+  `POST /public/client-errors`). Админде «Журнал» жана «Каталар» өтмөктөрү (`system:manage`).
+  Фондо жазуу `utils/background.ts` (`@vercel/functions` waitUntil).
+- **Колдонулбаган сүрөттөр** 1 күндөн кийин автоматтык тазаланат (`uploadsService.sweepOrphans`, жүктөөдөн кийин,
+  саатына бир жолу) же «Каталар → Керексиз файлдарды тазалоо».
+- **PWA**: `public/manifest.webmanifest`, `public/sw.js` (кабык + расписание/профиль интернетсиз), иконкалар
+  `icon-192/512`, `icon-maskable-512`, `apple-touch-icon`. SW өндүрүштө гана катталат; чыкканда API кэши тазаланат.
+  `sw.js` өзгөрсө `VERSION`'ду көтөр.
 - Логотип: `frontend/public/logo.png` (`components/ui/Logo.tsx`, жүктөлбөсө GraduationCap иконкасы).
 
 ## Иштетүү жана буйруктар
@@ -79,6 +104,9 @@ npm run create-admin -w backend -- --email x@gmail.com --first Аты --last Ф�
 - Миграцияларды кол менен жаз (`backend/prisma/migrations/<timestamp>_<name>/migration.sql`), андан кийин
   `prisma migrate deploy` жана `prisma migrate diff --from-schema-datasource ... --to-schema-datamodel ...`
   менен айырма жок экенин текшер.
+- Текшерүү үчүн экинчи нуска: `PORT=4100 npx tsx src/server.ts` (backend) жана
+  `VITE_PROXY_TARGET=http://localhost:4100 npx vite --port 5174` (frontend) — колдонуучунун 4000/5173 портторуна тийбейт.
+  UI'ни headless Chrome + DevTools протоколу менен скриншот алып текшерсе болот.
 - Тесттер: убактылуу скрипттер `backend/scripts/tmp/*.ts` (tsx менен), иштетип бүткөн соң өчүрүлөт;
   тест колдонуучулары `zz` префикси менен түзүлүп, аягында тазаланат.
 
@@ -112,3 +140,6 @@ Build: `npm run vercel-build` (prisma generate → migrate deploy → frontend b
   «мөөнөтү бүткөн» болуп 401 берген. Google кирүү ката берсе, backend логундагы
   `[auth] Google token rejected:` сабын жана системалык саатты текшер.
 - Демо маалыматтар (seed) толук өчүрүлгөн; база чыныгы маалымат менен толтурулат.
+- Базанын камдык көчүрмөсү: `.github/workflows/db-backup.yml` күн сайын (GitHub'да `DATABASE_URL` secret керек).
+- Абитуриенттер барагындагы документтердин тизмеси жалпы үлгү — университеттин чыныгы талаптары менен текшерилиши керек
+  (`admissions.*` котормолору).

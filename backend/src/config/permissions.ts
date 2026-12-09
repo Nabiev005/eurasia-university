@@ -30,6 +30,9 @@ export const PERMISSIONS = [
   'requests:create',
   'requests:read_own',
   'requests:manage',
+  'applications:manage',
+  'analytics:view',
+  'system:manage',
 ] as const;
 
 export type Permission = (typeof PERMISSIONS)[number];
@@ -55,6 +58,8 @@ export const ROLE_PERMISSIONS: Record<Role, readonly Permission[]> = {
     'news:read',
     'news:manage',
     'requests:manage',
+    'applications:manage',
+    'analytics:view',
   ],
   TEACHER: [
     'dashboard:view',

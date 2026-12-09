@@ -1,4 +1,4 @@
-import { Pencil, Plus, Search, Trash2, Users } from 'lucide-react';
+import { FileSpreadsheet, KeyRound, Pencil, Plus, Search, ShieldOff, Trash2, Users } from 'lucide-react';
 import { useEffect, useState, type FormEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Avatar, Badge, EmptyState, Modal, SkeletonRows, type BadgeTone } from '../../components/ui';
@@ -8,6 +8,8 @@ import { usePermissions } from '../../hooks/usePermissions';
 import { useToast } from '../../hooks/useToast';
 import { facultiesApi, getErrorMessage, groupsApi, usersApi, type UserPayload } from '../../services/api';
 import type { Role, User } from '../../services/types';
+import { printCredentials } from '../../utils/printCredentials';
+import { ImportUsersModal } from './ImportUsersModal';
 
 const ROLES: Role[] = ['STUDENT', 'TEACHER', 'DEAN', 'ADMIN'];
 const ROLE_TONE: Record<Role, BadgeTone> = { STUDENT: 'primary', TEACHER: 'success', DEAN: 'warning', ADMIN: 'danger' };
@@ -59,6 +61,29 @@ export function UsersTab() {
   const [open, setOpen] = useState(false);
   const [form, setForm] = useState<UserPayload>(emptyForm);
   const [saving, setSaving] = useState(false);
+  const [importOpen, setImportOpen] = useState(false);
+  /** Жаңыланган сырсөз — бир гана жолу көрсөтүлөт */
+  const [newSecret, setNewSecret] = useState<{ user: User; login: string; password: string } | null>(null);
+
+  const resetPassword = async (u: User) => {
+    if (!window.confirm(t('admin.resetPasswordConfirm', { name: `${u.lastName} ${u.firstName}` }))) return;
+    try {
+      const res = await usersApi.resetPassword(u.id);
+      setNewSecret({ user: u, ...res });
+    } catch (err) {
+      toast.error(getErrorMessage(err));
+    }
+  };
+
+  const resetTotp = async (u: User & { totpEnabled?: boolean }) => {
+    if (!window.confirm(t('admin.reset2faConfirm', { name: `${u.lastName} ${u.firstName}` }))) return;
+    try {
+      await usersApi.resetTotp(u.id);
+      toast.success(t('admin.reset2faDone'));
+    } catch (err) {
+      toast.error(getErrorMessage(err));
+    }
+  };
 
   const openForm = (u?: User) => {
     setEditing(u ?? null);
@@ -146,9 +171,14 @@ export function UsersTab() {
           </select>
         </div>
         {canManage && (
-          <button className="btn btn--primary" onClick={() => openForm()}>
-            <Plus size={18} /> {t('admin.addUser')}
-          </button>
+          <div className="page-header__actions">
+            <button className="btn btn--secondary" onClick={() => setImportOpen(true)}>
+              <FileSpreadsheet size={18} /> {t('import.button')}
+            </button>
+            <button className="btn btn--primary" onClick={() => openForm()}>
+              <Plus size={18} /> {t('admin.addUser')}
+            </button>
+          </div>
         )}
       </div>
 
@@ -202,6 +232,14 @@ export function UsersTab() {
                     <td className="muted">{u.lastLoginAt ? formatDate(u.lastLoginAt) : t('admin.neverLoggedIn')}</td>
                     {canManage && (
                       <td className="actions">
+                        {u.login && (
+                          <button className="btn btn--ghost btn--icon" onClick={() => void resetPassword(u)} title={t('admin.resetPassword')} aria-label={t('admin.resetPassword')}>
+                            <KeyRound size={16} />
+                          </button>
+                        )}
+                        <button className="btn btn--ghost btn--icon" onClick={() => void resetTotp(u)} title={t('admin.reset2fa')} aria-label={t('admin.reset2fa')}>
+                          <ShieldOff size={16} />
+                        </button>
                         <button className="btn btn--ghost btn--icon" onClick={() => openForm(u)} aria-label={t('common.edit')}>
                           <Pencil size={16} />
                         </button>
@@ -353,6 +391,70 @@ export function UsersTab() {
             {t('admin.isActive')}
           </label>
         </form>
+      </Modal>
+      <ImportUsersModal
+        open={importOpen}
+        onClose={() => setImportOpen(false)}
+        onDone={() => void reload()}
+        groups={groups.data ?? []}
+        faculties={faculties.data ?? []}
+      />
+
+      <Modal
+        open={Boolean(newSecret)}
+        size="sm"
+        title={t('admin.newPasswordTitle')}
+        onClose={() => setNewSecret(null)}
+        footer={
+          <>
+            <button
+              className="btn btn--secondary"
+              onClick={() =>
+                newSecret &&
+                printCredentials(
+                  [
+                    {
+                      fullName: `${newSecret.user.lastName} ${newSecret.user.firstName}`,
+                      group: newSecret.user.group?.name,
+                      studentId: newSecret.user.studentId,
+                      login: newSecret.login,
+                      password: newSecret.password,
+                    },
+                  ],
+                  {
+                    title: t('import.printTitle'),
+                    site: t('import.printSite'),
+                    login: t('auth.login'),
+                    password: t('auth.password'),
+                    group: t('admin.group'),
+                    studentId: t('admin.studentId'),
+                    note: t('import.printNote'),
+                  },
+                )
+              }
+            >
+              {t('import.print')}
+            </button>
+            <button className="btn btn--primary" onClick={() => setNewSecret(null)}>
+              {t('common.close')}
+            </button>
+          </>
+        }
+      >
+        {newSecret && (
+          <div className="admin-secret">
+            <span>
+              {newSecret.user.lastName} {newSecret.user.firstName}
+            </span>
+            <span>
+              {t('auth.login')}: <b className="mono">{newSecret.login}</b>
+            </span>
+            <span>
+              {t('auth.password')}: <b className="mono">{newSecret.password}</b>
+            </span>
+            <span className="muted">{t('import.passwordsOnce')}</span>
+          </div>
+        )}
       </Modal>
     </section>
   );

@@ -20,6 +20,9 @@ const RequestsPage = lazy(() => import('./pages/Requests/Requests'));
 const VerifyPage = lazy(() => import('./pages/Requests/Verify'));
 const NewsPage = lazy(() => import('./pages/News/News'));
 const AdminPage = lazy(() => import('./pages/Admin/Admin'));
+const AnalyticsPage = lazy(() => import('./pages/Analytics/Analytics'));
+const AdmissionsPage = lazy(() => import('./pages/Admissions/Admissions'));
+const FacultyPage = lazy(() => import('./pages/Faculty/Faculty'));
 const NotFoundPage = lazy(() => import('./pages/NotFound/NotFound'));
 
 function LoginRoute() {
@@ -40,6 +43,8 @@ export default function App() {
           <Route index element={<LandingPage />} />
           <Route path="updates" element={<UpdatesPage />} />
           <Route path="updates/:id" element={<ArticlePage />} />
+          <Route path="admissions" element={<AdmissionsPage />} />
+          <Route path="faculties/:id" element={<FacultyPage />} />
           <Route path="*" element={<NotFoundPage />} />
         </Route>
 
@@ -58,7 +63,8 @@ export default function App() {
           <Route path="attendance" element={<ProtectedRoute permissions={['attendance:read_own', 'attendance:read_all']}><AttendancePage /></ProtectedRoute>} />
           <Route path="library" element={<ProtectedRoute permissions={['library:read']}><LibraryPage /></ProtectedRoute>} />
           <Route path="requests" element={<ProtectedRoute permissions={['requests:create', 'requests:manage']}><RequestsPage /></ProtectedRoute>} />
-          <Route path="admin" element={<ProtectedRoute permissions={['users:read', 'groups:manage', 'faculties:manage']}><AdminPage /></ProtectedRoute>} />
+          <Route path="analytics" element={<ProtectedRoute permissions={['analytics:view']}><AnalyticsPage /></ProtectedRoute>} />
+          <Route path="admin" element={<ProtectedRoute permissions={['users:read', 'groups:manage', 'faculties:manage', 'applications:manage', 'system:manage']}><AdminPage /></ProtectedRoute>} />
         </Route>
       </Routes>
     </Suspense>

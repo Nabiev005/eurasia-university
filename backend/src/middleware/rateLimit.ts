@@ -26,3 +26,21 @@ export const loginLimiter = rateLimit({
   skipSuccessfulRequests: true,
   handler: handler('TOO_MANY_LOGIN_ATTEMPTS'),
 });
+
+/** Абитуриенттин арызы: саатына 5 арыз (спамга каршы). */
+export const applyLimiter = rateLimit({
+  windowMs: 60 * 60 * 1000,
+  limit: 5,
+  standardHeaders: 'draft-7',
+  legacyHeaders: false,
+  handler: handler('TOO_MANY_REQUESTS'),
+});
+
+/** Браузердин каталары: мүнөтүнө 10 (бир ката цикл менен базаны толтурбасын). */
+export const clientErrorLimiter = rateLimit({
+  windowMs: 60 * 1000,
+  limit: 10,
+  standardHeaders: 'draft-7',
+  legacyHeaders: false,
+  handler: handler('TOO_MANY_REQUESTS'),
+});

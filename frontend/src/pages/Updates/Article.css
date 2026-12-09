@@ -97,3 +97,11 @@
   font-size: var(--text-lg);
   font-weight: var(--weight-medium);
 }
+
+.article__content .rich-text {
+  gap: var(--space-4);
+}
+
+.article__content .gallery {
+  margin-top: var(--space-6);
+}

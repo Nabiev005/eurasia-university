@@ -333,6 +333,8 @@
 }
 
 .landing-faculty {
+  color: inherit;
+  text-decoration: none;
   display: flex;
   flex-direction: column;
   gap: var(--space-3);
@@ -740,4 +742,14 @@
 
 .landing-news__featured:hover .news-cover {
   transform: scale(1.04);
+}
+
+.landing-faculty__arrow {
+  margin-left: auto;
+  color: var(--color-primary);
+  transition: transform var(--duration-fast);
+}
+
+.landing-faculty:hover .landing-faculty__arrow {
+  transform: translateX(3px);
 }

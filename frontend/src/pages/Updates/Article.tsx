@@ -3,7 +3,7 @@ import { useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { formatTime, NewsCover } from '../../components/public/PublicCards';
-import { EmptyState, Skeleton } from '../../components/ui';
+import { EmptyState, Gallery, RichText, Skeleton } from '../../components/ui';
 import { useApi } from '../../hooks/useApi';
 import { formatDate } from '../../i18n';
 import { publicApi } from '../../services/api';
@@ -101,12 +101,8 @@ export default function ArticlePage() {
 
           <div className="article__content">
             <p className="article__lead">{item.summary}</p>
-            {item.content
-              .split('\n')
-              .filter((p) => p.trim())
-              .map((para, i) => (
-                <p key={i}>{para}</p>
-              ))}
+            <RichText text={item.content} />
+            {item.images?.length > 0 && <Gallery images={item.images} />}
           </div>
         </article>
       )}

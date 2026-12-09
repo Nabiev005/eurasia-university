@@ -45,26 +45,28 @@ enum RequestStatus {
 }
 
 model User {
-  id           String   @id @default(cuid())
-  email        String?  @unique // Google аркылуу кирүү үчүн (милдеттүү эмес)
-  login        String?  @unique // админ берген логин (кичине тамга менен сакталат)
-  passwordHash String?  // админ берген сырсөздүн bcrypt хеши
-  googleId     String?  @unique // Google'дун "sub" идентификатору (биринчи кирүүдө байланат)
+  id           String    @id @default(cuid())
+  email        String?   @unique // Google аркылуу кирүү үчүн (милдеттүү эмес)
+  login        String?   @unique // админ берген логин (кичине тамга менен сакталат)
+  passwordHash String? // админ берген сырсөздүн bcrypt хеши
+  googleId     String?   @unique // Google'дун "sub" идентификатору (биринчи кирүүдө байланат)
   avatarUrl    String?
   lastLoginAt  DateTime?
   firstName    String
   lastName     String
   middleName   String?
-  role         Role     @default(STUDENT)
+  role         Role      @default(STUDENT)
   phone        String?
-  isActive     Boolean  @default(true)
-  studentId    String?  @unique // студенттик билеттин номери (студенттер үчүн милдеттүү)
+  isActive     Boolean   @default(true)
+  studentId    String?   @unique // студенттик билеттин номери (студенттер үчүн милдеттүү)
+  totpSecret   String? // 2FA (TOTP) ачкычы, шифрленген түрдө
+  totpEnabled  Boolean   @default(false)
   groupId      String?
-  group        Group?   @relation(fields: [groupId], references: [id], onDelete: SetNull)
+  group        Group?    @relation(fields: [groupId], references: [id], onDelete: SetNull)
   facultyId    String?
-  faculty      Faculty? @relation(fields: [facultyId], references: [id], onDelete: SetNull)
-  createdAt    DateTime @default(now())
-  updatedAt    DateTime @updatedAt
+  faculty      Faculty?  @relation(fields: [facultyId], references: [id], onDelete: SetNull)
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
 
   grades          Grade[]
   attendance      Attendance[]
@@ -72,6 +74,8 @@ model User {
   teachingCourses Course[]
   lessons         ScheduleEntry[]
   news            News[]
+  notifications   Notification[]
+  auditLogs       AuditLog[]
 
   @@index([role])
   @@index([groupId])
@@ -85,9 +89,10 @@ model Faculty {
   deanName    String?
   createdAt   DateTime @default(now())
 
-  groups  Group[]
-  users   User[]
-  courses Course[]
+  groups       Group[]
+  users        User[]
+  courses      Course[]
+  applications Application[]
 }
 
 model Group {
@@ -199,22 +204,29 @@ model Book {
 }
 
 model News {
-  id        String   @id @default(cuid())
+  id        String    @id @default(cuid())
   title     String
   summary   String
   content   String
-  category  String   @default("general")
+  category  String    @default("general")
   imageUrl  String?
+  /// Кошумча сүрөттөр (галерея)
+  images    String[]  @default([])
+  /// Тизменин эң өйдөсүнө бекитилген
+  pinned    Boolean   @default(false)
+  /// Пландалган жарыялоо: ушул убакыттан мурун ачык сайтта көрүнбөйт
+  publishAt DateTime?
   /// Иш-чаралар үчүн: качан жана кайда өтөт.
   eventDate DateTime?
   location  String?
-  published Boolean  @default(true)
+  published Boolean   @default(true)
   authorId  String?
-  author    User?    @relation(fields: [authorId], references: [id], onDelete: SetNull)
-  createdAt DateTime @default(now())
+  author    User?     @relation(fields: [authorId], references: [id], onDelete: SetNull)
+  createdAt DateTime  @default(now())
 
   @@index([published, createdAt])
   @@index([published, eventDate])
+  @@index([pinned])
 }
 
 model CertificateRequest {
@@ -242,4 +254,77 @@ model Upload {
   data         Bytes
   uploadedById String?
   createdAt    DateTime @default(now())
+}
+
+/// Колдонуучуга билдирүү (🔔): жаңы баа, справканын абалы, жаңылык ж.б.
+model Notification {
+  id        String    @id @default(cuid())
+  userId    String
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  type      String // GRADE | REQUEST | NEWS | SYSTEM
+  title     String
+  body      String?
+  link      String?
+  readAt    DateTime?
+  createdAt DateTime  @default(now())
+
+  @@index([userId, readAt])
+  @@index([userId, createdAt])
+}
+
+/// Аракеттердин журналы: ким, качан, эмнени өзгөрттү (сырсөздөр жазылбайт).
+model AuditLog {
+  id        String   @id @default(cuid())
+  actorId   String?
+  actor     User?    @relation(fields: [actorId], references: [id], onDelete: SetNull)
+  action    String // CREATE | UPDATE | DELETE | LOGIN ...
+  entity    String // users, news, grades ...
+  entityId  String?
+  method    String
+  path      String
+  status    Int
+  ip        String?
+  createdAt DateTime @default(now())
+
+  @@index([createdAt])
+  @@index([actorId, createdAt])
+  @@index([entity, createdAt])
+}
+
+/// Сервердеги жана браузердеги каталар (өзүбүздүн мониторинг).
+model ErrorLog {
+  id        String   @id @default(cuid())
+  source    String // server | client
+  message   String
+  stack     String?
+  path      String?
+  userId    String?
+  userAgent String?
+  createdAt DateTime @default(now())
+
+  @@index([createdAt])
+}
+
+enum ApplicationStatus {
+  NEW
+  CONTACTED
+  ACCEPTED
+  REJECTED
+}
+
+/// Абитуриенттин онлайн арызы (ачык форма).
+model Application {
+  id        String            @id @default(cuid())
+  fullName  String
+  phone     String
+  email     String?
+  facultyId String?
+  faculty   Faculty?          @relation(fields: [facultyId], references: [id], onDelete: SetNull)
+  program   String?
+  message   String?
+  status    ApplicationStatus @default(NEW)
+  note      String?
+  createdAt DateTime          @default(now())
+
+  @@index([status, createdAt])
 }

@@ -6,7 +6,7 @@
   "outputDirectory": "frontend/dist",
   "functions": {
     "api/index.ts": {
-      "maxDuration": 30
+      "maxDuration": 60
     }
   },
   "rewrites": [
@@ -19,7 +19,7 @@
       "destination": "/api"
     },
     {
-      "source": "/((?!assets/|favicon\\.svg|logo\\.png|robots\\.txt|sitemap\\.xml).*)",
+      "source": "/((?!assets/|favicon\\.svg|logo\\.png|robots\\.txt|sitemap\\.xml|sw\\.js|manifest\\.webmanifest|icon-[a-z0-9-]+\\.png|apple-touch-icon\\.png).*)",
       "destination": "/index.html"
     }
   ],
@@ -30,6 +30,28 @@
         {
           "key": "Cache-Control",
           "value": "public, max-age=31536000, immutable"
+        }
+      ]
+    },
+    {
+      "source": "/sw.js",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "no-cache"
+        },
+        {
+          "key": "Service-Worker-Allowed",
+          "value": "/"
+        }
+      ]
+    },
+    {
+      "source": "/manifest.webmanifest",
+      "headers": [
+        {
+          "key": "Content-Type",
+          "value": "application/manifest+json"
         }
       ]
     }
